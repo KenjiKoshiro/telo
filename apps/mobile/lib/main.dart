@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/backend.dart';
 import 'features/activity/activity_screen.dart';
 import 'features/auth/auth_gate_screen.dart';
 import 'features/home/home_screen.dart';
@@ -7,7 +8,11 @@ import 'features/rates/rates_screen.dart';
 import 'features/scan/scan_screen.dart';
 import 'features/wallet/wallet_screen.dart';
 
-void main() => runApp(const TeloApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Backend.init();
+  runApp(const TeloApp());
+}
 
 /// TELO app shell.
 ///
@@ -54,7 +59,10 @@ class _TeloShellState extends State<TeloShell> {
   Widget build(BuildContext context) {
     if (_user == null) {
       return AuthGateScreen(
-        onUnlocked: (name) => setState(() => _user = name),
+        onUnlocked: (name) {
+          setState(() => _user = name);
+          Backend.onVerified(name);
+        },
       );
     }
     return Scaffold(
@@ -68,10 +76,13 @@ class _TeloShellState extends State<TeloShell> {
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Log out',
-            onPressed: () => setState(() {
-              _user = null;
-              _index = 0;
-            }),
+            onPressed: () {
+              Backend.signOut();
+              setState(() {
+                _user = null;
+                _index = 0;
+              });
+            },
           ),
         ],
       ),

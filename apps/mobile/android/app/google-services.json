@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "415044478670",
+    "project_id": "telo-3dc46",
+    "storage_bucket": "telo-3dc46.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:415044478670:android:489f3adac9c2c4861bd29f",
+        "android_client_info": {
+          "package_name": "com.beyond404.telo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVcEkYdnz_2yE-GQRzG9N7jYLxt90UKR0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

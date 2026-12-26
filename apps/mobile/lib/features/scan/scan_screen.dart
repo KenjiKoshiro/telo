@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/backend.dart';
 import '../../core/demo_data.dart';
 
 /// Scan & Pay screen, mirroring the V14 prototype: camera-off demo
@@ -120,7 +121,10 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () => setState(() => _paid = true),
+            onPressed: () async {
+                await Backend.payMerchant(merchant.name, merchant.thb);
+                if (mounted) setState(() => _paid = true);
+              },
             child: const Text('Pay (simulated)'),
           ),
           TextButton(onPressed: _reset, child: const Text('Cancel')),
