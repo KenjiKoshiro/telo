@@ -1,5 +1,5 @@
 // One shared request for all accounts. No wallet or user information is sent.
-const url='https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=thb,sgd,vnd,myr&include_last_updated_at=true'
+const url='https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=thb,sgd,vnd&include_last_updated_at=true'
 export function market(fetchPrice=fetch,now=Date.now){
  let last,flight,next=0,failed=false
  async function refresh(){
@@ -11,7 +11,7 @@ export function market(fetchPrice=fetch,now=Date.now){
    const updated=data.last_updated_at*1000
    if(!Number.isSafeInteger(updated)||updated>now()+120000||updated<now()-3600000||updated<(last?.updated||0))throw Error('Bad timestamp')
    const rates={}
-   for(const code of ['THB','MYR','SGD','VND']){
+   for(const code of ['THB','SGD','VND']){
     const r=data[code.toLowerCase()]
     if(!Number.isFinite(r)||r<0.000001||r>100000000)throw Error('Invalid rate')
     rates[code]=r

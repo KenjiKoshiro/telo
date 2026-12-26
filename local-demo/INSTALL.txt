@@ -7,7 +7,7 @@ Telo V16 | Windows quick start
 5. Use justin@example.test or nina@example.test and the fictional password test1234.
 6. Connect the corresponding MetaMask account on Arbitrum Sepolia, chain ID 421614.
    Port 4175 is a new origin. You may need to grant site access again. No signature required.
-7. On Home or Wallet select THB, MYR, SGD or VND. Profile > Travel rates shows all four.
+7. On Home or Wallet select THB, SGD or VND. Profile > Travel rates shows all three.
 8. Ctrl+C stops the local server. No GitHub or Supabase setup is required.
 
 CoinGecko provides market estimates only. Test USDC has no cash value. No exchange occurs.

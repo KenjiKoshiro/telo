@@ -28,7 +28,7 @@ TESTNET ONLY | public transactions with valueless test tokens
 MARKET REFERENCES
 Home and Wallet multiply your connected test USDC balance by CoinGecko's market price
 of USDC. Testnet tokens have no cash value. No exchange, conversion or payout is available.
-Choose THB, MYR, SGD or VND. VND rounds to whole dong. Profile > Travel rates shows all four.
+Choose THB, SGD or VND. VND estimates display two decimals; simulated VND payment input requires whole dong. Profile > Travel rates shows all three.
 The timestamp is CoinGecko's last update in local time. The local server shares a two-minute
 cache across users. A failed refresh or a price over ten minutes old marks the estimate stale.
 After one hour it is hidden. No fixed rates replace missing CoinGecko data in testnet mode.

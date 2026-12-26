@@ -1,6 +1,6 @@
 'use strict';
 window.marketView=(()=>{
- const codes=['THB','MYR','SGD','VND'],symbol={THB:'฿',MYR:'RM ',SGD:'S$',VND:'₫'}
+ const codes=['THB','SGD','VND'],symbol={THB:'฿',SGD:'S$',VND:'₫'}
  let key=()=> 'v16:currency:'+person14
  function currency(){
   try{const v=localStorage.getItem(key());if(codes.includes(v))return v}catch{}
@@ -10,7 +10,7 @@ window.marketView=(()=>{
  function amount(units,rate,code){
   // Keep the balance in millionths of a USDC and round once in fiat minor units.
   const [whole,frac='']=String(rate).split('.')
-  const digits=code==='VND'?0:2
+  const digits=2
   const denominator=10n**BigInt(6+frac.length)
   const minor=(units*BigInt(whole+frac)*10n**BigInt(digits)+denominator/2n)/denominator
   const value=digits?(minor/100n).toLocaleString('en-US')+'.'+String(minor%100n).padStart(2,'0'):minor.toLocaleString('en-US')

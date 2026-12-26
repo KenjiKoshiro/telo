@@ -924,6 +924,30 @@ footer{font-size:12px}
 .debit .summary span:last-of-type b,.ticket.paid .money.outflow{color:var(--debit)}
 .ticket.paid .money.inflow{color:var(--in)}
 .internal .summary i{font-size:0}.internal .summary i:before{content:"⇄";font-size:18px}
+</style><style id="database-ui-only">
+article.db-ui .hero.pass{padding:22px 20px}
+article.db-ui .hero.pass .art{opacity:.72;pointer-events:none}
+article.db-ui .hero.pass h1{position:relative;max-width:100%;font-size:clamp(29px,8.8vw,43px);overflow-wrap:anywhere}
+article.db-ui .db-equivalent{position:relative;color:#172310;font-size:17px;font-weight:750;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+article.db-ui .db-estimate{font-size:12px;font-weight:550;margin-top:4px}
+article.db-ui .db-coins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:0;background:#263e0017;padding:4px;border-radius:24px;margin:14px 0 0}
+article.db-ui .db-coins button{min-height:44px;font-size:14px;line-height:1.2;min-width:0;font-weight:700;margin:0;padding:7px}
+article.db-ui .db-coins button[aria-pressed="true"]{background:#192112;color:#edffbb}
+article.db-ui .db-rate{width:100%;display:flex;gap:12px;min-height:76px;align-items:center;justify-content:space-between;text-align:left;padding:14px 15px;margin:0 0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--stroke);color:var(--fg)}
+article.db-ui .db-rate-title{flex:1;min-width:0;font-size:14px;line-height:1.4}
+article.db-ui .db-rate-title small{font-size:12px;margin:4px 0 0;color:var(--mut)}
+article.db-ui .db-rate-value{flex:none;color:var(--accent);font-size:14px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+article.db-ui .db-rate-value span{display:inline-block;margin-left:3px;font-size:18px}
+article.db-ui .db-rate-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+article.db-ui .db-rate-tabs button{min-height:44px}
+article.db-ui .db-travel h1{margin:10px 0 3px;overflow-wrap:anywhere}
+article.db-ui .db-travel small:last-child{display:block;margin-top:9px}
+article.db-ui .quick button{min-height:64px}
+article.db-ui .routes button,article.db-ui form button,article.db-ui .pback,article.db-ui .prefs summary,article.db-ui .prefs .item{min-height:44px}
+article.db-ui input:not([type="checkbox"]):not([type="radio"]),article.db-ui select{font-size:16px}
+article.db-ui .review .row{align-items:flex-start}
+article.db-ui .review .row b{text-align:right;overflow-wrap:anywhere}
+@media(max-width:365px){article.db-ui .db-rate{gap:8px;padding:13px 12px}article.db-ui .db-rate-value{font-size:12px}article.db-ui .db-rate-title{font-size:13px}article.db-ui .db-equivalent{font-size:15px}}
 </style><main class="shell"><div class="viewport">
     <header>
       <strong>Telo<span>.</span></strong
@@ -962,9 +986,23 @@ toggleTheme(mode==='light')
     }
     const fx = [
       ["THB", "฿", 35, "🇹🇭 Thai baht"],
-      ["MYR", "RM ", 4.4, "🇲🇾 Malaysian ringgit"],
+      ["VND", "₫", 26000, "🇻🇳 Vietnamese dong"],
       ["SGD", "S$ ", 1.3, "🇸🇬 Singapore dollar"],
     ];
+    const demoCurrencies = [fx[0], fx[2], fx[1]];
+    const demoCountryNames = ["Thailand", "Singapore", "Vietnam"];
+    function demoCurrencyAmount(i, amount) {
+      const [code, symbol, rate] = demoCurrencies[i];
+      return symbol + fmt(amount * rate);
+    }
+    function demoCurrencyButtons(view) {
+      return '<div class="coins db-coins" role="group" aria-label="Display currency">' + demoCurrencies.map(([code], i) =>
+        '<button type="button" aria-label="'+demoCountryNames[i]+' ('+code+')" aria-pressed="'+(i===preferred)+'" onclick="preferred='+i+';'+view+'()">'+code+'</button>').join("")+'</div>';
+    }
+    function demoRateCard(origin) {
+      const [code,, , name] = demoCurrencies[preferred];
+      return '<button type="button" class="rate db-rate" onclick="rates(preferred, &quot;'+origin+'&quot;)" aria-label="Travel rates for '+demoCountryNames[preferred]+'"><span class="db-rate-title"><b>'+name+'</b><small>Travel rates · Demo rate</small></span><span class="db-rate-value">1 USDC = '+demoCurrencyAmount(preferred,1)+' <span aria-hidden="true">›</span></span></button>';
+    }
     const entries = [],historyKey=person14<2?'telo.demo.v3.'+person14:null
 let replaying=true,events=[];
     const thai = (opts) =>
@@ -1025,8 +1063,8 @@ const costs = meta?.costs || [];
         (type === 1
           ? value.includes("฿")
             ? "PromptPay QR"
-            : value.includes("RM")
-              ? "DuitNow QR"
+            : value.includes("₫")
+              ? "VietQR"
               : "PayNow QR"
           : type === 3
             ? "Telo. wallet transfer"
@@ -1065,13 +1103,13 @@ const costs = meta?.costs || [];
       ["11-27 08:10", "Harbour Coffee", 6.5, 2],
       ["11-24 13:26", "Alex Tan", 30],
       ["11-21 19:43", "Card", 150],
-      ["11-19 11:15", "Bukit Bakery", 22, 1],
-      ["11-17 14:38", "KL Market", 66, 1],
+      ["11-19 11:15", "Hanoi Bakery", 130000, 1],
+      ["11-17 14:38", "Hanoi Market", 390000, 1],
       ["11-12 16:40", "Maya Lim", -45],
       ["11-08 09:55", "QR scan", 100],
-      ["11-05 18:26", "Penang Kitchen", 48.4, 1],
-      ["11-01 10:18", "Island Ferry", 35.2, 1],
-      ["10-30 13:23", "Garden Café", 17.6, 1],
+      ["11-05 18:26", "Saigon Kitchen", 286000, 1],
+      ["11-01 10:18", "Island Ferry", 208000, 1],
+      ["10-30 13:23", "Garden Café", 104000, 1],
       ["10-28 18:36", "Crypto address", 300],
       ["10-25 17:45", "Nina Lee", -20],
       ["10-21 11:27", "Canal Tours", 700, 0],
@@ -1086,7 +1124,7 @@ const costs = meta?.costs || [];
       ["09-12 16:34", "Sunrise Snacks", 175, 0],
       ["09-02 09:20", "Card", 500],
     ];
-    const ninaSamples=[['12-24 15:10','Orchard Tea',6.5,2],['12-23 08:30','Card',120],['12-20 10:12','Sam K.',-30],['12-15 18:15','River Market',455,0],['11-28 09:50','Mina P.',42],['11-09 10:55','Crypto address',220],['10-15 14:25','Roti House',24,1],['09-25 20:10','QR scan',80]]
+    const ninaSamples=[['12-24 15:10','Orchard Tea',6.5,2],['12-23 08:30','Card',120],['12-20 10:12','Sam K.',-30],['12-15 18:15','River Market',455,0],['11-28 09:50','Mina P.',42],['11-09 10:55','Crypto address',220],['10-15 14:25','Banh Mi House',142000,1],['09-25 20:10','QR scan',80]]
 for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
       const when = new Date("2026-" + stamp.replace(" ", "T") + ":00+07:00");
       if (c !== undefined)
@@ -1267,6 +1305,7 @@ for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
       a.innerHTML='<h2>Database demo only</h2><section><b>Arbitrum Sepolia · Test USDC</b><p>Merchant scans, local transfers, card and QR top-ups and Coinbase are simulations. No payment partner is connected. These actions cannot use testnet funds.</p><button onclick="receiveDemo()">Receive test USDC</button></section>'+modeButton()+'<button class=secondary onclick="home()">Stay on testnet</button>'
     }
     function select(n) { closeTestnet();
+      a.classList.toggle("db-ui", !onChain);
       document.querySelector('footer').textContent=onChain?'Arbitrum Sepolia · Test tokens only':'Database demo · Simulated funds'
       document.querySelector('.viewport').scrollTop=0;
       Array.from(nav.children).forEach(
@@ -1275,7 +1314,7 @@ for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
     }
     function wallet() { if(onChain)return openTestnet('wallet');
       select(1);
-      a.innerHTML = `<h2>My wallets</h2><section class="hero primary"><div class=row><b>Telo. wallet</b><small>Database demo</small></div><h1>${fmt(balance)} <em>USDC</em></h1><small>Database demo USDC · Simulated funds</small><button onclick="fund()">Top up</button></section><h2>Linked wallet</h2><section class=external><div class=row><i>C</i><div><b>Coinbase Wallet</b><small>Simulated connection</small></div></div><h1>${fmt(coinbase)} <em>USDC</em></h1><small>Database demo USDC · Simulated funds</small></section><button style="margin-top:16px" onclick="moveFunds()">Transfer between wallets</button><h2>Quick actions</h2><section class=quick>${menu(["Scan & Pay", "Send", "Receive"], [0, 1, 2], ["scan", "sendDemo", "receiveDemo"])}</section>`;
+      a.innerHTML = `<h2>My wallets</h2><section class="hero primary"><div class=row><b>Telo. wallet</b><small>Database demo</small></div><h1>${fmt(balance)} <em>USDC</em></h1><div class="db-equivalent" aria-live="polite">≈ ${demoCurrencyAmount(preferred,balance)} ${demoCurrencies[preferred][0]}</div><small>Demo estimate · Simulated funds</small>${demoCurrencyButtons("wallet")}<button onclick="fund()">Top up</button></section>${demoRateCard("wallet")}<h2>Linked wallet</h2><section class=external><div class=row><i>C</i><div><b>Coinbase Wallet</b><small>Simulated connection</small></div></div><h1>${fmt(coinbase)} <em>USDC</em></h1><small>Database demo USDC · Simulated funds</small></section><button style="margin-top:16px" onclick="moveFunds()">Transfer between wallets</button><h2>Quick actions</h2><section class=quick>${menu(["Scan & Pay", "Send", "Receive"], [0, 1, 2], ["scan", "sendDemo", "receiveDemo"])}</section>`;
     }
 
     function activity() { if(onChain)return openTestnet('activity');
@@ -1307,9 +1346,9 @@ for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
     }
     function home() { if(onChain)return openTestnet('home');
       select(0);
-      a.innerHTML = `<section class="hero pass"><svg class="art" viewBox="0 0 360 180" aria-hidden="true"><defs><linearGradient id="metal" x2="25%" y2="100%"><stop offset="0.0" stop-color="#171910"/><stop offset="0.125" stop-color="#ffffff"/><stop offset="0.25" stop-color="#949691"/><stop offset="0.375" stop-color="#161a11"/><stop offset="0.5" stop-color="#eaffab"/><stop offset="0.625" stop-color="#ffffff"/><stop offset="0.75" stop-color="#151615"/><stop offset="0.875" stop-color="#454943"/><stop offset="1.0" stop-color="#ffffff"/></linearGradient></defs><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-62 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-48 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-34 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-20 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-6 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(8 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(22 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(36 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(50 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(64 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(78 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><path fill="white" d="M240 12Q242 34 261 36Q242 37 240 60Q238 37 219 36Q238 34 240 12M266 126Q267 140 281 141Q267 142 266 156Q265 142 251 141Q265 140 266 126"/></svg><small>Database demo · Telo. balance</small><h1>${fmt(balance)} <span style="font-size:.45em;letter-spacing:0">USDC</span></h1><small>≈ ${fx[preferred][1]+fmt(balance*fx[preferred][2])} ${fx[preferred][0]} · Demo estimate</small><div class=coins>${fx.map(([code, s, r],i) => '<button aria-pressed="'+(i===preferred)+'" onclick="preferred='+i+';home()">'+code+'</button>').join("")}</div></section>
+      a.innerHTML = `<section class="hero pass"><svg class="art" viewBox="0 0 360 180" aria-hidden="true"><defs><linearGradient id="metal" x2="25%" y2="100%"><stop offset="0.0" stop-color="#171910"/><stop offset="0.125" stop-color="#ffffff"/><stop offset="0.25" stop-color="#949691"/><stop offset="0.375" stop-color="#161a11"/><stop offset="0.5" stop-color="#eaffab"/><stop offset="0.625" stop-color="#ffffff"/><stop offset="0.75" stop-color="#151615"/><stop offset="0.875" stop-color="#454943"/><stop offset="1.0" stop-color="#ffffff"/></linearGradient></defs><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-62 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-48 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-34 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-20 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-6 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(8 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(22 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(36 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(50 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(64 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(78 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><path fill="white" d="M240 12Q242 34 261 36Q242 37 240 60Q238 37 219 36Q238 34 240 12M266 126Q267 140 281 141Q267 142 266 156Q265 142 251 141Q265 140 266 126"/></svg><small>Database demo · Telo. balance</small><h1>${fmt(balance)} <span style="font-size:.45em;letter-spacing:0">USDC</span></h1><div class="db-equivalent" aria-live="polite">≈ ${demoCurrencyAmount(preferred,balance)} ${demoCurrencies[preferred][0]}</div><small class="db-estimate">Demo estimate · Simulated funds</small>${demoCurrencyButtons("home")}</section>
 ${quick()}
-<button class=rate onclick="rates()"><span>${fx[preferred][3]}<small>Travel rates</small></span><span>1 USDC = ${fx[preferred][1]+fmt(fx[preferred][2])}　›</span></button>
+${demoRateCard("home")}
 <div class=recent><h2>Recent activity</h2><button onclick="activity()">View all ›</button></div><section class=ledger>${list()}</section>`;
     }
     let preferred=0;
@@ -1327,7 +1366,7 @@ function accountView(){
  ${group('Wallets & payment methods',5,onChain?'<p>MetaMask · Arbitrum Sepolia only. Cards and Coinbase are available in database demo mode.</p><button onclick="wallet()">View wallet</button>':line('Telo. wallet','Primary')+line('Coinbase','Demo link')+'<p>'+cards.join(' · ')+'</p><button onclick="wallet()">View wallets</button><p>Sample cards only</p>')}
  </section><h2>Preferences</h2><section><label class=night>Dark mode<input role=switch type=checkbox id=darkPref ${document.documentElement.classList.contains('light')?'':'checked'} onchange="toggleTheme(!this.checked)"></label>
  <button class=item aria-label="Travel rates" onclick="rates()">${icon(6)}Travel rates</button>
- ${group('Currency & language',4,`<label>Preferred currency${onChain?'<select onchange="marketView.choose(this.value)">'+marketView.options()+'</select>':`<select onchange="preferred=+this.value">${fx.map(([c],i)=>'<option value="'+i+'" '+(i===preferred?'selected':'')+'>'+c+'</option>').join('')}</select>`} </label><p>Select the estimate shown on Home and in Travel rates.</p><label>Language<select onchange="prefs.language=this.value">${['English','ไทย','Bahasa Melayu'].map(l=>'<option '+(l===prefs.language?'selected':'')+'>'+l+'</option>').join('')}</select></label><p>Demo preference only. Screens remain in English.</p>`)}
+ ${group('Currency & language',4,`<label>Preferred currency${onChain?'<select onchange="marketView.choose(this.value)">'+marketView.options()+'</select>':`<select onchange="preferred=+this.value">${demoCurrencies.map(([c,,,name],i)=>'<option value="'+i+'" '+(i===preferred?'selected':'')+'>'+demoCountryNames[i]+' · '+c+'</option>').join('')}</select>`} </label><p>Select the estimate shown on Home and in Travel rates.</p><label>Language<select onchange="prefs.language=this.value">${['English','ไทย','Bahasa Melayu'].map(l=>'<option '+(l===prefs.language?'selected':'')+'>'+l+'</option>').join('')}</select></label><p>Demo preference only. Screens remain in English.</p>`)}
  ${group('Notifications',7,check('pay','Payments & transfers')+check('login','Sign-in alerts')+check('news','Offers')+'<p>No real alerts are sent.</p>')}
  </section><h2>Support</h2><section>
  ${group('Help & support',1,'<p>Checking a payment? Open Activity and tap a transaction for its details. For a pending verification, open View verification status on the locked home screen.</p><p>Offline demo · Live support unavailable</p>')}
@@ -1338,9 +1377,10 @@ function accountView(){
     const cancel =
       '<button style="background:transparent" onclick="home()">Cancel</button>';
     let sampleIndex = 0;
+    const visibleDemoRails = [0, 2, 1];
     function readSample() {
-      const sample = sampleIndex;
-      sampleIndex = (sampleIndex + 1) % 3;
+      const sample = visibleDemoRails[sampleIndex];
+      sampleIndex = (sampleIndex + 1) % visibleDemoRails.length;
       startFlow(0, sample);
     }
     function scan() { if(onChain)return partnerInfo(2);
@@ -1354,7 +1394,7 @@ function accountView(){
         if (Math.sin(i * 37 + sampleIndex * 7) > 0)
           cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
       }
-      a.innerHTML = `<h2>Scan & Pay</h2><section class="hero scanner" style="text-align:center"><b>Scan a merchant code</b><div class=frame><svg style="position:static;display:block;background:white;margin:auto;width:80%;border-radius:12px" viewBox="-2 -2 25 25" fill="#103736">${cells}${["0 0", "14 0", "0 14"].map((p) => '<g transform="translate(' + p + ')"><path fill-rule="evenodd" d="M0 0H7V7H0Z M1 1H6V6H1Z M2 2H5V5H2Z"/></g>').join("")}</svg></div><small>Camera off · Demo sample ${sampleIndex + 1} of 3</small></section><p>The sample automatically sets the merchant and currency.</p><button onclick="readSample()">Scan sample QR</button>${cancel}`;
+      a.innerHTML = `<h2>Scan & Pay</h2><section class="hero scanner" style="text-align:center"><b>Scan a merchant code</b><div class=frame><svg style="position:static;display:block;background:white;margin:auto;width:80%;border-radius:12px" viewBox="-2 -2 25 25" fill="#103736">${cells}${["0 0", "14 0", "0 14"].map((p) => '<g transform="translate(' + p + ')"><path fill-rule="evenodd" d="M0 0H7V7H0Z M1 1H6V6H1Z M2 2H5V5H2Z"/></g>').join("")}</svg></div><small>Camera off · Demo sample ${sampleIndex + 1} of ${visibleDemoRails.length}</small></section><p>The sample automatically sets the merchant and currency.</p><button onclick="readSample()">Scan sample QR</button>${cancel}`;
     }
     function line(label, v) {
       return (
@@ -1394,14 +1434,12 @@ function accountView(){
       sheet.close();
       startFlow(3 + j, j === 1 ? 0 : 3);
     }
-    function rates(n = preferred) { if(onChain)return marketView.guide();
-      select(4);
-      const [code, s, r, name] = fx[n];
-      a.innerHTML = `<button class=pback onclick="accountView()">← Profile</button><h2>Travel rates</h2>${tabs(
-        fx.map((f) => f[0]),
-        n,
-        "rates",
-      )}<section class=hero><small>${name} · Demo rate</small><h1>${s + fmt(r)}</h1>per USDC</section><h2>Currency guide · ${code}</h2><section>${[5, 10, 20, 50, 100].map((v) => line(v + " USDC", s + fmt(v * r))).join("")}</section><p>Demo rates · No Telo. fee on payments or transfers.</p><button onclick="scan()">Scan & Pay</button>`;
+    function rates(n = preferred, origin = "accountView") { if(onChain)return marketView.guide();
+      preferred = n;
+      select(origin === "home" ? 0 : origin === "wallet" ? 1 : 4);
+      const [code,,,name] = demoCurrencies[n];
+      const backLabel = origin === "home" ? "Home" : origin === "wallet" ? "Wallet" : "Profile";
+      a.innerHTML = `<button class=pback onclick="${origin}()">← ${backLabel}</button><h2>Travel rates</h2><div class="tabs db-rate-tabs" role="group" aria-label="Travel currency">${demoCurrencies.map(([c],i)=>'<button aria-pressed="'+(i===n)+'" onclick="rates('+i+', &quot;'+origin+'&quot;)">'+c+'</button>').join("")}</div><section class="hero db-travel"><small>${name} · Demo rate</small><h1>${demoCurrencyAmount(n,1)}</h1><b>1 USDC</b><small>Illustrative rate · Not a live quote</small></section><h2>Currency guide · ${code}</h2><section>${[5,10,20,50,100].map(v=>line(v+" USDC",demoCurrencyAmount(n,v))).join("")}</section><p>Demo rates · Estimates only. No currency conversion takes place.</p><button onclick="scan()">Scan & Pay</button>`;
     }
     function sendDemo() { if(onChain)return openTestnet('send');
       routes(1);
@@ -1409,18 +1447,18 @@ function accountView(){
     function receiveDemo() { if(onChain)return openTestnet('receive');
       routes(2);
     }
-    const rails = ["PromptPay", "DuitNow", "PayNow", "External crypto wallet"];
-    const countries = ["🇹🇭 Thailand", "🇲🇾 Malaysia", "🇸🇬 Singapore"];
-    const prefixes = ["+66 8•• •••", "+60 1•• •••", "+65 8•••"];
-    const people = ["Narin P.", "Mei L.", "Jia T."];
-    const shops = ["Mali Café", "Bukit Bakery", "Bay Bistro"];
+    const rails = ["PromptPay", "VietQR", "PayNow", "External crypto wallet"];
+    const countries = ["🇹🇭 Thailand", "🇻🇳 Vietnam", "🇸🇬 Singapore"];
+    const prefixes = ["+66 8•• •••", "+84 9•• •••", "+65 8•••"];
+    const people = ["Narin P.", "Minh N.", "Jia T."];
+    const shops = ["Mali Café", "Hanoi Bakery", "Bay Bistro"];
     const networks = ["Base", "Ethereum", "Solana"];
     const titles = ["Scan & Pay", "Send", "Receive", ...methods];
 
     let draft, quoteData;
     function routes(k) {
       select(1);
-      a.innerHTML = `<h2>${k === 1 ? "Send to" : "Receive via"}</h2><p>${k === 1 ? "Send USDC to a wallet or local currency to a linked bank account or e-wallet." : "Preview a USDC deposit or a local QR request."}</p>${k===1?'<button onclick="peerForm()">Send to Telo. account</button>':''}<div class=routes>${[3, 0, 1, 2].map((n) => '<button aria-label="' + rails[n] + '" onclick="startFlow(' + k + "," + n + ')">' + icon(n === 3 ? 5 : k === 1 ? 1 : 0) + "<span>" + rails[n] + "<small>" + (n === 3 ? "USDC · Choose network" : countries[n] + " · " + fx[n][0] + " · " + (k === 1 ? "Mobile number" : "QR request")) + "</small></span>›</button>").join("")}</div><p>Simulation only. Never enter real account details.</p>${cancel}`;
+      a.innerHTML = `<h2>${k === 1 ? "Send to" : "Receive via"}</h2><p>${k === 1 ? "Send USDC to a wallet or local currency to a linked bank account or e-wallet." : "Preview a USDC deposit or a local QR request."}</p>${k===1?'<button onclick="peerForm()">Send to Telo. account</button>':''}<div class=routes>${[3, 0, 2, 1].map((n) => '<button aria-label="' + rails[n] + '" onclick="startFlow(' + k + "," + n + ')">' + icon(n === 3 ? 5 : k === 1 ? 1 : 0) + "<span>" + rails[n] + "<small>" + (n === 3 ? "USDC · Choose network" : countries[n] + " · " + fx[n][0] + " · " + (k === 1 ? "Mobile number" : "QR request")) + "</small></span>›</button>").join("")}</div><p>Simulation only. Never enter real account details.</p>${cancel}`;
     }
     function startFlow(k, n = 0) {
       draft = {
@@ -1429,7 +1467,7 @@ function accountView(){
         source: 0,
         network: 0,
         id: n === 3 ? "DEMO-A4B2" : "4821",
-        amount: n === 3 ? (k === 3 ? "100" : "25") : ["350", "44", "13"][n],
+        amount: n === 3 ? (k === 3 ? "100" : "25") : ["350", "260000", "13"][n],
         card: 0,
       };
       editFlow();
@@ -1466,10 +1504,7 @@ function accountView(){
         if (k === 4)
           inputs =
             "<label>QR method and currency<select name=rail>" +
-            options(
-              rails.slice(0, 3).map((r, i) => r + " QR · " + fx[i][0]),
-              n,
-            ) +
+            visibleDemoRails.map(i=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+rails[i]+' QR · '+fx[i][0]+'</option>').join("") +
             "</select></label>";
         if (k === 1)
           inputs +=
@@ -1578,14 +1613,16 @@ function accountView(){
         Number(amount) <= 0
       )
         return "Enter a positive amount with up to two decimal places.";
+      if (code === "VND" && !Number.isInteger(Number(amount))) return "Enter a whole VND amount.";
       const cents = Math.round(Number(amount) * 100),
         base = Math.round((cents * 100) / Math.round(r * 100)),
         total = base,
         costs =
           k >= 3 ? topupLines(k, base, n, cents) : [["Telo. fee", "0.00 USDC"]];
       if (!base) return "Enter an amount worth at least 0.01 USDC.";
-      const fiat = s + fmt(cents / 100),
-        rate = "1 USDC = " + s + fmt(r);
+      const formatLocal = v=>fmt(v);
+      const fiat = s + formatLocal(cents / 100),
+        rate = "1 USDC = " + s + formatLocal(r);
       box.innerHTML +=
         "<br>" +
         (local ? rate + "<br>" : "") +
