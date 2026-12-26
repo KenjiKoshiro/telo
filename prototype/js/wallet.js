@@ -232,13 +232,14 @@ const a = document.querySelector("article"),
         )
         .join("");
     const nav = document.querySelector("nav");
+    paths.push("M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0Z");
     nav.innerHTML = menu(
-      ["Home", "Wallet", "Scan", "Rates", "Activity"],
-      [4, 5, 0, 6, 7],
-      ["home", "wallet", "scan", "rates", "activity"],
+      ["Home", "Wallet", "Scan", "Activity", "Profile"],
+      [4, 5, 0, 7, 8],
+      ["home", "wallet", "scan", "activity", "accountView"],
     );
     function select(n) {
-      scrollTo(0, 0);
+      document.querySelector('.viewport').scrollTop=0;
       Array.from(nav.children).forEach(
         (b, j) => (b.className = n === j ? "on" : ""),
       );
@@ -253,7 +254,7 @@ const a = document.querySelector("article"),
     }
     let selectedMonth = "";
     function filterActivity(n, m = selectedMonth) {
-      select(4);
+      select(3);
       selectedMonth = m;
       const rows = entries.filter(
         (e) => (!n || e.type === n) && (!m || e.month === m),
@@ -277,11 +278,33 @@ const a = document.querySelector("article"),
     }
     function home() {
       select(0);
-      a.innerHTML = `<section class=hero><svg class="art" viewBox="0 0 360 180" aria-hidden="true"><defs><linearGradient id="metal" x2="25%" y2="100%"><stop offset="0.0" stop-color="#171910"/><stop offset="0.125" stop-color="#ffffff"/><stop offset="0.25" stop-color="#949691"/><stop offset="0.375" stop-color="#161a11"/><stop offset="0.5" stop-color="#eaffab"/><stop offset="0.625" stop-color="#ffffff"/><stop offset="0.75" stop-color="#151615"/><stop offset="0.875" stop-color="#454943"/><stop offset="1.0" stop-color="#ffffff"/></linearGradient></defs><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-62 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-48 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-34 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-20 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-6 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(8 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(22 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(36 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(50 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(64 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(78 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><path fill="white" d="M240 12Q242 34 261 36Q242 37 240 60Q238 37 219 36Q238 34 240 12M266 126Q267 140 281 141Q267 142 266 156Q265 142 251 141Q265 140 266 126"/></svg><small>Telo. balance</small><h1>${fmt(balance)} <span style="font-size:.45em;letter-spacing:0">USDC</span></h1><small>Estimated value · Demo rates</small><div class=coins>${fx.map(([code, s, r]) => "<span><b>" + code + "</b><br>" + s + fmt(balance * r) + "</span>").join("")}</div></section>
+      a.innerHTML = `<section class=hero><svg class="art" viewBox="0 0 360 180" aria-hidden="true"><defs><linearGradient id="metal" x2="25%" y2="100%"><stop offset="0.0" stop-color="#171910"/><stop offset="0.125" stop-color="#ffffff"/><stop offset="0.25" stop-color="#949691"/><stop offset="0.375" stop-color="#161a11"/><stop offset="0.5" stop-color="#eaffab"/><stop offset="0.625" stop-color="#ffffff"/><stop offset="0.75" stop-color="#151615"/><stop offset="0.875" stop-color="#454943"/><stop offset="1.0" stop-color="#ffffff"/></linearGradient></defs><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-62 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-48 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-34 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-20 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-6 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(8 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(22 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(36 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(50 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(64 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(78 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><path fill="white" d="M240 12Q242 34 261 36Q242 37 240 60Q238 37 219 36Q238 34 240 12M266 126Q267 140 281 141Q267 142 266 156Q265 142 251 141Q265 140 266 126"/></svg><small>Telo. balance</small><h1>${fmt(balance)} <span style="font-size:.45em;letter-spacing:0">USDC</span></h1><small>Estimated value · Demo rates</small><div class=coins>${[fx[preferred],...fx.filter((_,i)=>i!==preferred)].map(([code, s, r]) => "<span><b>" + code + "</b><br>" + s + fmt(balance * r) + "</span>").join("")}</div></section>
 ${quick()}
-<button class=rate onclick="rates()"><span>🇹🇭 &nbsp;Thai baht<small>Demo rate</small></span><svg viewBox="0 0 90 34"><path fill="none" stroke="#00816e" stroke-width="2.5" d="M0 28L13 19L24 23L38 11L51 17L63 7L74 12L88 3"/></svg><span>1 USDC = ฿35.00 &nbsp;›</span></button>
+<button class=rate onclick="rates()"><span>${fx[preferred][3]}<small>Demo rate</small></span><svg viewBox="0 0 90 34"><path fill="none" stroke="#00816e" stroke-width="2.5" d="M0 28L13 19L24 23L38 11L51 17L63 7L74 12L88 3"/></svg><span>1 USDC = ${fx[preferred][1]+fmt(fx[preferred][2])} &nbsp;›</span></button>
 <h2>Recent activity <small style="float:right;font-weight:400">Bangkok time</small></h2><section class=ledger>${list()}</section>`;
     }
+    let preferred=0;
+const prefs={pin:true,bio:false,pay:true,login:true,news:false,language:'English',reset:false};
+function accountView(){
+ select(4);
+ const [name,email,dob,country]=profile14();
+ const group=(title,id,body)=>`<details><summary>${icon(id)}${title}</summary>${body}</details>`;
+ const check=(key,title)=>`<label>${title}<input type=checkbox ${prefs[key]?'checked':''} onchange="prefs.${key}=this.checked"></label>`;
+ a.innerHTML=`<div class=prefs><h2>Profile</h2>
+ <div class=person><b>${name.split(' ').map(x=>x[0]).join('')}</b><div><strong>${name}</strong><small>✓ Verified · Demo account</small></div></div>
+ <h2>Account</h2><section>
+ ${group('Personal information',8,line('Name',name)+line('Email',email)+line('Born',dob)+line('Nationality',country)+'<p>Sample identity · Passport and selfie approved</p>')}
+ ${group('Security',0,`<button onclick="askPin('change')">Change demo PIN</button><button class=secondary onclick="askPin('reset')">Reset demo PIN</button>`+check('bio','Biometric login')+`<button onclick="prefs.reset=true;this.textContent='Demo password reset ✓';this.disabled=true" ${prefs.reset?'disabled':''}>${prefs.reset?'Demo password reset ✓':'Simulate password reset'}</button><p>Demo controls only. Device security stays unchanged.</p>`)}
+ ${group('Wallets & payment methods',5,line('Telo. wallet','Primary')+line('Coinbase','Demo link')+'<p>'+cards.join(' · ')+'</p><button onclick="wallet()">View wallets</button><p>Sample cards only</p>')}
+ </section><h2>Preferences</h2><section>
+ <button class=item onclick="rates()">${icon(6)}Travel rates</button>
+ ${group('Currency & display',4,`<label>Preferred currency<select onchange="preferred=+this.value">${fx.map(([c],i)=>'<option value="'+i+'" '+(i===preferred?'selected':'')+'>'+c+'</option>').join('')}</select></label><p>Shown first on Home and selected in Travel rates.</p><label>Dark mode<input type=checkbox ${document.documentElement.classList.contains('light')?'':'checked'} onchange="toggleTheme()" id=darkPref></label><label>Language<select onchange="prefs.language=this.value">${['English','ไทย','Bahasa Melayu'].map(l=>'<option '+(l===prefs.language?'selected':'')+'>'+l+'</option>').join('')}</select></label><p>Demo preference only. Screens remain in English.</p>`)}
+ ${group('Notifications',7,check('pay','Payments & transfers')+check('login','Sign-in alerts')+check('news','Offers')+'<p>No real alerts are sent.</p>')}
+ </section><h2>Support</h2><section>
+ ${group('Help & support',1,'<p>Checking a payment? Open Activity and tap a transaction for its details. For a pending verification, open View verification status on the locked home screen.</p><p>Offline demo · Live support unavailable</p>')}
+ ${group('Privacy & data',8,'<p>Use sample details only. This demo uses no live identity checks or payment services. Logging out clears the session, settings and transaction changes.</p>')}
+ </section><button class=exit onclick="logout14()">Log out</button></div>`;
+}
     home();
     const cancel =
       '<button style="background:transparent" onclick="home()">Cancel</button>';
@@ -342,10 +365,10 @@ ${quick()}
       sheet.close();
       startFlow(3 + j, j === 1 ? 0 : 3);
     }
-    function rates(n = 0) {
-      select(3);
+    function rates(n = preferred) {
+      select(4);
       const [code, s, r, name] = fx[n];
-      a.innerHTML = `<h2>Travel rates</h2>${tabs(
+      a.innerHTML = `<button class=pback onclick="accountView()">← Profile</button><h2>Travel rates</h2>${tabs(
         fx.map((f) => f[0]),
         n,
         "rates",
@@ -595,7 +618,7 @@ ${quick()}
       select(k === 0 ? 2 : 1);
       a.innerHTML = `<h2>${done ? "Demo receipt" : "Review · " + titles[k]}</h2><section class=hero><small>${done ? (k < 2 ? "✓ Paid from " + wallets[draft.source] : "✓ Received in Telo.") : k < 2 ? "You pay" : k >= 3 ? "Wallet credit" : "You receive"}</small><h1 class=money>${money(total)}</h1></section><p>Simulation only · Sample identities are unverified.</p><section class=review>${data}${line(done ? "Wallet balance" : "Balance after", money(available(draft.source) + (done ? 0 : k < 2 ? -total : total)))}</section>${done ? '<button onclick="home()">Done</button><button class=secondary onclick="activity()">View activity</button>' : '<button onclick="completeFlow()">' + (k === 2 ? "Simulate receipt" : k >= 3 ? "Confirm demo top-up" : "Confirm demo payment") + '</button><button class=secondary onclick="editFlow()">Edit details</button>' + cancel}`;
     }
-    function completeFlow() {
+    function completeFlow(){askPin("pay",finishFlow)} function finishFlow() {
       if (!quoteData) return;
       const { k } = draft,
         { total, name, local, fiat, method, mask, costs } = quoteData;
@@ -661,7 +684,7 @@ ${quick()}
         money(available(i) + (done ? 0 : i === from ? -cents : cents));
       a.innerHTML = `<h2>${done ? "Demo transfer complete" : "Review transfer"}</h2><section class=hero><small>Between your wallets</small><h1 class=money>${money(cents)}</h1></section><section class=review>${line("From", wallets[from]) + line("To", wallets[1 - from]) + line("Demo fee", "0.00 USDC")}</section><h2>${done ? "Updated balances" : "Balances after transfer"}</h2><section class=review>${line(wallets[0], after(0)) + line(wallets[1], after(1))}</section>${done ? '<button onclick="wallet()">Back to wallet</button><button class=secondary onclick="activity()">View activity</button>' : '<button onclick="commitMove()">Confirm demo transfer</button><button class=secondary onclick="moveFunds(' + from + ",(" + cents + '/100).toFixed(2))">Edit transfer</button><button class=secondary onclick="wallet()">Cancel</button>'}`;
     }
-    function commitMove() {
+    function commitMove(){askPin("pay",finishMove)} function finishMove() {
       if (!pendingMove) return;
       const move = pendingMove,
         { from, cents } = move;
