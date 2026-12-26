@@ -41,6 +41,8 @@ createServer(async(req,res)=>{
  if(req.url==='/market'&&req.method==='GET'){const price=await rates();return price?reply(price):reply({error:'Market rates unavailable'},503)}
  if(req.url==='/market.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('market.js'))}
  if(req.url==='/chain.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('chain.js'))}
+ if(req.url==='/kleros.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('kleros.js'))}
+ if(req.url==='/kleros-test.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('kleros-test.html'))}
  if(req.url==='/favicon.ico')return res.end()
  if(req.headers['content-type']!=='application/json')return reply({},415)
  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Error('Too large')}
