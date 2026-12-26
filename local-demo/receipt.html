@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Telo. • Payment receipt</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101210;--surface:#1b1f1c;--sub:#292e29;--stroke:#323931;--mut:#b6beb4;--out:#222723;--fg:#fafbf5;--olive:#2b3419;--accent:#d2ff44;--lime:#ceff21;--in:#8ae8ad;--wave:#c5fc50}
+:root.light{color-scheme:light;--bg:#f4f6f1;--surface:white;--sub:#e9eee6;--stroke:#dfe3da;--mut:#585d54;--out:#dfe6dc;--fg:#151713;--olive:#ebf7cb;--accent:#405709;--in:#096338;--wave:#6a9025}
+body{margin:0;background:radial-gradient(ellipse at 50% 15%,var(--stroke),var(--out) 70%);font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);min-height:100svh;display:grid;place-items:center}
+main{width:min(100%,464px);min-width:0;background:var(--bg);padding:22px 20px max(22px,env(safe-area-inset-bottom))}
+@media(min-width:565px){main{margin:14px auto;border-radius:30px;box-shadow:0 22px 65px #0003}}
+@media(max-width:564px){body{background:var(--bg);align-items:start}main{max-width:490px}}
+header,.row,.merchant,.actions,.tools,button,.symbol,.ok,.ref{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:10px}
+header strong{font:bold italic 34px Arial;letter-spacing:-2.7px}
+header strong span,.icon{color:var(--accent)}
+.tools{gap:12px}.badge{background:var(--olive);color:var(--accent);font-size:12px;font-weight:650;padding:6px 12px;border-radius:30px}
+button{justify-content:center;gap:8px;cursor:pointer;font:650 15px system-ui;letter-spacing:-.15px;border:0;border-radius:26px;background:var(--sub);color:var(--fg);min-height:50px;transition:transform .18s,filter .18s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.97)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.round{width:40px;min-height:40px;padding:0;border-radius:50%}
+svg{width:20px;height:20px;flex:none}
+.light .lucide-sun,html:not(.light) .lucide-moon{display:none}
+h1{font-size:26px;letter-spacing:-.9px;margin:18px 0 15px}
+article{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--stroke)}
+.hero{padding:24px 14px 22px;text-align:center;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 0,var(--olive),transparent 85%)}
+.waves{position:absolute;inset:0;width:100%;height:100%;z-index:-1;stroke:var(--wave);opacity:.3;fill:none;stroke-width:.85}
+.ok{margin:0 auto 14px;justify-content:center;width:62px;height:62px;background:linear-gradient(125deg,#e6ff99,#cbff2c 68%,#b9ed27);color:#131b04;border-radius:50%;box-shadow:0 0 0 7px #caff2c12,0 0 0 14px #caff2c07;animation:pop .54s cubic-bezier(.2,.9,.42,1.35)}
+.ok svg{width:33px;height:33px;stroke-width:2.9;stroke-dasharray:28;animation:draw .5s .2s both}
+@keyframes pop{from{transform:scale(.55);opacity:.25}}@keyframes draw{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}
+.status{font-size:15px;font-weight:650;color:var(--accent)}
+.amount{font-size:clamp(40px,11.5vw,50px);font-weight:750;line-height:1.15;letter-spacing:-2px;margin:6px auto 5px}
+.equiv{color:var(--mut);font-size:15px;font-weight:550}
+.merchant{gap:12px;margin:0 20px;padding:17px 0;border-top:1px solid var(--stroke)}
+.symbol{border-radius:15px;width:46px;height:46px;background:var(--sub);justify-content:center;flex:none;color:var(--accent)}
+.symbol svg{width:23px;height:23px}
+.merchant b{display:block;font-size:17px;letter-spacing:-.45px}
+.merchant small{font-size:13px;color:var(--mut)}
+.chip{color:var(--in);font-size:12px;font-weight:650;margin-left:auto;background:color-mix(in srgb,var(--in) 10%,transparent);border-radius:20px;padding:5px 11px}
+.tear{position:relative;margin:0 20px;border-top:1.5px dashed color-mix(in srgb,var(--mut) 40%,transparent)}
+.tear:before,.tear:after{content:'';width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--stroke);position:absolute;top:-13px;left:-33px}
+.tear:after{left:auto;right:-33px}
+dl{margin:0;padding:18px 20px;display:grid;gap:13px;font-size:14px}
+dt{color:var(--mut);flex:none}dd{margin:0;text-align:right;font-weight:550;overflow-wrap:anywhere}
+.ref{gap:6px;font:600 13px ui-monospace,monospace;min-width:0}
+.ref button{min-height:34px;width:34px;flex:none;margin:-6px -5px -6px 0;background:transparent;color:var(--accent)}
+.ref svg{width:17px}
+.total{padding-top:15px;margin-top:2px;border-top:1px solid var(--stroke);font-weight:700;font-size:16px;letter-spacing:-.35px}.total dt{color:var(--fg)}.total dd{font-weight:750}
+.note{margin:0;background:color-mix(in srgb,var(--sub) 58%,var(--surface));padding:13px 10px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--mut);font-size:12px;text-align:center}
+.note svg{width:16px;height:16px}
+.actions{gap:12px;margin-top:18px}.actions button{flex:1;min-width:0}
+.primary{background:var(--lime);color:#101110}
+dialog{width:min(90%,380px);border:1px solid var(--stroke);border-radius:22px;background:var(--surface);color:var(--fg);padding:21px}
+dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}
+dialog h2{margin:0;font-size:20px}dialog textarea{display:block;width:100%;background:var(--bg);color:var(--fg);padding:14px;border-radius:14px;font:14px/1.55 system-ui;border:1px solid var(--stroke);margin:15px 0;resize:none}
+dialog .primary{width:100%}
+output{position:fixed;bottom:16px;border-radius:24px;background:var(--fg);color:var(--bg);padding:10px 20px;font-size:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;box-shadow:0 4px 20px #0004;pointer-events:none}
+output:empty{display:none}
+@media(max-width:370px){main{padding:15px 12px}.merchant{margin-inline:14px;gap:9px}dl{padding-inline:14px;font-size:13px}.ref{font-size:12px}.actions{gap:8px}.actions button{font-size:14px}.note{font-size:11px}.chip{padding:5px 8px}}
+@media(max-height:780px){.hero{padding-block:19px 16px}.ok{width:52px;height:52px}dl{gap:10px}h1{margin:12px 0}.merchant{padding-block:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:white}main{margin:0;box-shadow:none;print-color-adjust:exact}.actions,button,output{display:none}}
+
+[hidden]{display:none!important}.amount{font-size:clamp(28px,9vw,43px);overflow-wrap:anywhere}.merchant>div:nth-child(2){min-width:0;overflow-wrap:anywhere}.ref{overflow-wrap:anywhere}.done{background:none;color:var(--accent);width:100%}
+</style></head>
+<body><main hidden>
+<header><strong>Telo<span>.</span></strong><div class="tools"><span class="badge">Demo only</span><button class="round" id="theme" aria-label="Switch to light theme"><i data-lucide="sun"></i><i data-lucide="moon"></i></button></div></header>
+<h1>Payment receipt</h1>
+<article>
+<div class="hero"><svg class="waves" viewBox="0 0 400 210" preserveAspectRatio="none" aria-hidden="true"><defs><g id="curves"><path d="M-10 10 C 85 58.0, 23 156, -15 194"/><path d="M-10 15 C 87 59.5, 25 158, -15 199"/><path d="M-10 20 C 89 61.0, 27 160, -15 204"/><path d="M-10 25 C 91 62.5, 29 162, -15 209"/><path d="M-10 30 C 93 64.0, 31 164, -15 214"/><path d="M-10 35 C 95 65.5, 33 166, -15 219"/><path d="M-10 40 C 97 67.0, 35 168, -15 224"/><path d="M-10 45 C 99 68.5, 37 170, -15 229"/><path d="M-10 50 C 101 70.0, 39 172, -15 234"/><path d="M-10 55 C 103 71.5, 41 174, -15 239"/><path d="M-10 60 C 105 73.0, 43 176, -15 244"/><path d="M-10 65 C 107 74.5, 45 178, -15 249"/><path d="M-10 70 C 109 76.0, 47 180, -15 254"/><path d="M-10 75 C 111 77.5, 49 182, -15 259"/><path d="M-10 80 C 113 79.0, 51 184, -15 264"/><path d="M-10 85 C 115 80.5, 53 186, -15 269"/><path d="M-10 90 C 117 82.0, 55 188, -15 274"/><path d="M-10 95 C 119 83.5, 57 190, -15 279"/><path d="M-10 100 C 121 85.0, 59 192, -15 284"/><path d="M-10 105 C 123 86.5, 61 194, -15 289"/><path d="M-10 110 C 125 88.0, 63 196, -15 294"/></g></defs><use href="#curves"/><use href="#curves" transform="translate(400 0) scale(-1 1)"/></svg>
+<div class="ok"><i data-lucide="check"></i></div>
+<div class="status"></div>
+<div class="amount"></div>
+<div class="equiv"></div></div>
+<div class="merchant"><div class="symbol"><i data-lucide="wallet"></i></div><div><b></b><small></small></div><span class="chip">Instant</span></div>
+<div class="tear"></div>
+<dl>
+<div class="row"><dt>Date &amp; time</dt><dd></dd></div>
+<div class="row"><dt>Paid from</dt><dd></dd></div>
+<div class="row"><dt>Exchange rate</dt><dd></dd></div>
+<div class="row"><dt>Telo fee</dt><dd>0.00 USDC</dd></div>
+<div class="row"><dt>Receipt ID</dt><dd class="ref"><span id="rid"></span><button id="copy" aria-label="Copy receipt ID"><i data-lucide="copy"></i></button></dd></div>
+<div class="row total"><dt>Total paid</dt><dd></dd></div>
+</dl>
+<p class="note"><i data-lucide="info"></i></p>
+</article>
+<div class="actions"><button id="share"><i data-lucide="share-2"></i>Share</button><button class="primary" id="save"><i data-lucide="download"></i>Save receipt</button></div>
+<button class="done">Done</button></main>
+<dialog><div class="row"><h2>Share receipt</h2><button class="round" id="close" aria-label="Close"><i data-lucide="x"></i></button></div><textarea readonly rows="10" aria-label="Receipt text"></textarea><button id="textCopy" class="primary">Copy receipt</button></dialog>
+<dialog id="preview"><div class="row"><h2>Save receipt</h2><button class="round" id="dismiss" aria-label="Close preview"><i data-lucide="x"></i></button></div><img alt="Demo payment receipt" style="display:block;width:100%;max-height:55svh;object-fit:contain;margin:12px auto"><a style="display:block;text-decoration:none;text-align:center;padding:14px;border-radius:26px;font-weight:650" class="primary" download="Telo-receipt.png">Download PNG</a><small style="display:block;text-align:center;margin-top:10px">You can also hold or right-click the image to save it.</small></dialog><output role="status"></output>
+<script src="/receipt.js"></script></body></html>

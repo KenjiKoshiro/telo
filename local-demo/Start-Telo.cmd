@@ -10,7 +10,7 @@ if not exist "node_modules\@electric-sql\pglite\package.json" call npm ci --igno
 if errorlevel 1 goto :fail
 if not exist "embedded.js" (
  pushd sdk
- call npm ci
+ call npm ci --legacy-peer-deps --ignore-scripts
  if errorlevel 1 (
   popd
   goto :fail

@@ -1,9 +1,14 @@
 node_modules/
+booking-contract/node_modules/
 demo-data/
+booking-demo-data.json*
+booking-outcomes.local.json
+booking-outcomes.local.tmp
+booking.local.json
 privy.local.json
 .env
 .env.*
-!.env.example
+*.log
+
 embedded.js
 embedded.js.LEGAL.txt
-*.log

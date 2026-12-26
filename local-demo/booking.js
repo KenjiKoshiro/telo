@@ -1,0 +1,2 @@
+'use strict';
+window.bookingCard=()=>teloSettings.booking?'<section class="protected-card"><div class=row><b>Booking protection</b><span class="tag">Kleros · Testnet</span></div><p>Automatic settlement after confirmed check-in. No-show splits 50/50; disputes pause settlement.</p><button onclick="openBookingChain()">Protected bookings ›</button></section>':'';

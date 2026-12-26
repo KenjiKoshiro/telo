@@ -20,7 +20,12 @@
   if(state.authenticated)await state.logout()
  }
  const reads=new Set(['eth_getBalance','eth_getCode','eth_call','eth_getLogs','eth_getBlockByNumber','eth_blockNumber','eth_gasPrice','eth_estimateGas','eth_getTransactionReceipt'])
- async function provider(index, escrowOnly=false){
+ async function provider(index, escrowOnly=false, reviewed=null){
+  // An external signer is scoped to one reviewed USDC destination and amount.
+  const destination=reviewed?.to, units=reviewed?.units
+  if(reviewed&&(escrowOnly||!address(destination)||lower(destination)===token||lower(destination)===lower(window.TeloKleros?.ESCROW)||lower(destination)===lower(teloSettings.booking?.address)||
+    lower(destination)===lower(teloSettings.users[index])||typeof units!=='bigint'||units<=0n))
+   throw Error('Invalid external transfer')
   const wallet=active(),stamp=serial, [me,peer]=[teloSettings.users[index],teloSettings.users[1-index]]
   function verify(){
    if(!wallet||serial!==stamp||!active()||lower(active().address)!==lower(me)||!address(me)||!address(peer)||lower(me)===lower(peer))throw Error('Verify both Privy wallets before continuing.')
@@ -50,15 +55,15 @@
      verify();return value
     }
     if(method!=='eth_sendTransaction'||params.length!==1)throw Error('Unsupported wallet action')
-    const tx=params[0],prefix='0xa9059cbb'+lower(peer).slice(2).padStart(64,'0')
+    const tx=params[0],prefix='0xa9059cbb'+lower(destination||peer).slice(2).padStart(64,'0')
     if(tx.chainId!=='0x66eee'||lower(tx.from)!==lower(me))throw Error('Invalid testnet transaction')
     await check()
-    let description='Arbitrum Sepolia test USDC to '+peer
+    let description='Arbitrum Sepolia test USDC to '+(destination||peer)
     if(escrowOnly){
      const guardedRpc={request:async args=>{verify();const v=await rpc.request(args);verify();return v}}
-     description=await TeloKleros.validate(guardedRpc,tx,me,peer)
+     description=escrowOnly==='booking'?await TeloBooking.validate(guardedRpc,tx,index,me,peer):await TeloKleros.validate(guardedRpc,tx,me,peer)
      await guardedRpc.request({method:'eth_call',params:[{from:tx.from,to:tx.to,data:tx.data,value:tx.value},'latest']})
-    }else if(tx.value!=='0x0'||lower(tx.to)!==token||!/^0x[0-9a-f]{136}$/i.test(tx.data)||!lower(tx.data).startsWith(prefix)||BigInt('0x'+tx.data.slice(-64))<=0n)throw Error('Invalid test transfer')
+    }else if(tx.value!=='0x0'||lower(tx.to)!==token||!/^0x[0-9a-f]{136}$/i.test(tx.data)||!lower(tx.data).startsWith(prefix)||(reviewed&&BigInt('0x'+tx.data.slice(-64))!==units)||BigInt('0x'+tx.data.slice(-64))<=0n)throw Error('Invalid test transfer')
     await check()
     verify()
     const result=await state.sendTransaction({from:me,to:tx.to,data:tx.data,chainId:network,value:BigInt(tx.value),gasLimit:BigInt(tx.gas),maxFeePerGas:BigInt(tx.maxFeePerGas),maxPriorityFeePerGas:BigInt(tx.maxPriorityFeePerGas)},

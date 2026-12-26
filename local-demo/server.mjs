@@ -6,6 +6,14 @@ const walletAddress=x=>/^0x[a-f0-9]{40}$/i.test(x)&&!/^0x0{40}$/i.test(x)?x.toLo
 const settings={appId:publicId(process.env.PRIVY_APP_ID||local.appId),clientId:publicId(process.env.PRIVY_CLIENT_ID||local.clientId),
  users:[walletAddress(process.env.TELO_JUSTIN_WALLET||local.justin),walletAddress(process.env.TELO_NINA_WALLET||local.nina)]}
 import {market} from './market.mjs'
+let liveBookings=null;
+try{
+ const c=JSON.parse(read('booking.local.json','utf8'));
+ const {liveBackend}=await import('./booking-contract/backend.mjs');
+ liveBookings=await liveBackend(settings.users)
+ settings.booking={address:c.address,chainId:c.chainId,runtimeSHA256:c.runtimeSHA256,arbitrator:c.arbitrator,buyer:c.buyer,provider:c.provider,reporter:c.reporter,policyUri:c.policyUri,templateId:c.templateId}
+}catch(e){if(e.code!=='ENOENT'){settings.bookingError='Live booking unavailable; check verified deployment configuration and RPC.';console.error(settings.bookingError,e.shortMessage||e.message)}}
+
 const rates=market()
 import {PGlite} from '@electric-sql/pglite'
 import {readFileSync as read,readdirSync} from 'node:fs'
@@ -49,7 +57,8 @@ createServer(async(req,res)=>{
  if(req.url==='/market.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('market.js'))}
  if(req.url==='/settings.js'){res.setHeader('Content-Type','text/javascript');return res.end('window.teloSettings=Object.freeze('+JSON.stringify(settings)+');Object.freeze(teloSettings.users)')}
  if(req.url==='/wallet-api.js'||req.url==='/embedded.js'){res.setHeader('Content-Type','text/javascript');return res.end(read(req.url.slice(1)))}
- if(['/chain.js','/kleros.js','/protected.js'].includes(req.url)){res.setHeader('Content-Type','text/javascript');return res.end(read(req.url.slice(1)))}
+ if(req.url==='/receipt.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('receipt.html'))}
+ if(['/hybrid.js','/receipt.js','/chain.js','/kleros.js','/protected.js','/booking.js','/booking-chain.js'].includes(req.url)){res.setHeader('Content-Type','text/javascript');return res.end(read(req.url.slice(1)))}
  if(req.url==='/favicon.ico')return res.end()
  if(req.headers['content-type']!=='application/json')return reply({},415)
  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Error('Too large')}
@@ -66,8 +75,9 @@ createServer(async(req,res)=>{
  }
  const id=req.headers.authorization?.slice(7),s=sessions.get(id)
  if(!s)return reply({error:'Log in again'},401)
+ if(req.url==='/api/bookings-chain'||req.url==='/api/bookings-chain/outcome'){if(req.url==='/api/bookings-chain'&&req.method!=='GET'||req.url!=='/api/bookings-chain'&&req.method!=='POST')return reply({},405);if(!liveBookings)return reply({error:'Live booking deployment is not configured'},503);return reply(await liveBookings(s.email,req.url,body))}
  if(req.url==='/logout'){sessions.delete(id);if(remote)await upstream('/auth/v1/logout',s.token,{});return reply({})}
- if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify)|wallet\/(send|pay|simulate))$/.test(req.url))return reply({},404)
+ if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify))$/.test(req.url))return reply({},404)
  return reply(await call(s,req.url.slice(4),body))
  }catch(e){reply({error:e.message},400)}
 }).listen(4176,'127.0.0.1',async()=>{

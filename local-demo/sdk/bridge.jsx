@@ -1,3 +1,5 @@
+import {isAddress,getAddress} from 'viem'
+window.teloAddress=value=>isAddress(value,{strict:true})?getAddress(value):null
 import React,{useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {PrivyProvider,usePrivy,useWallets,useSendTransaction} from '@privy-io/react-auth'

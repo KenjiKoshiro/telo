@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>Telo V18</title><style>
+  /><title>Telo V21</title><style>
 #net .pass .market .coins{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px;gap:0}
 #net .market .coins button{min-width:0;padding:5px 2px;margin:0;font-size:13px}
 #net .market .equiv{font-weight:650;letter-spacing:-.25px;font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}
@@ -11,7 +11,7 @@
 #net #gasNet{font-size:11px}#net .market{position:relative}#net .hero .art{pointer-events:none}
 #net .pass{container-type:inline-size}#net .pass.largeSum .art{display:none}#net .pass.largeSum h1{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;font-size:16px;letter-spacing:-.5px;line-height:1.1;margin:9px 0}#net .pass.largeSum h1 .unit{font-size:12px}#net .pass h1 .unit{font-size:16px;letter-spacing:0}
 #net #amountNet{font-size:clamp(26px,8.8vw,39px);overflow-wrap:anywhere}
-</style><script src="/market.js"></script><script src="/settings.js"></script><script src="/kleros.js"></script><script src="/wallet-api.js"></script><script src="/protected.js"></script><script defer src="/embedded.js"></script><script src="/chain.js"></script><style>#net{overflow-wrap:anywhere}#net>h2:empty{display:none}#net #gasNet{font-size:12px}#net #amountNet{max-width:80%}#net .quick button{margin:0}#net .quick{margin-top:14px}#net #statusNet{margin:0;font-size:13px}#net .short{margin:4px 0;font-size:12px}#net .address{font:13px/1.6 monospace;word-break:break-all;user-select:all}#net .deposit svg{display:block;margin:12px auto;width:min(100%,208px);height:auto}#net .historyRow{padding:14px 0;border-bottom:1px solid var(--stroke)}#net .historyRow a{display:block;margin-top:6px}#net .historyRow b{color:var(--accent)}#net .historyRow .debit{color:#ff8585}.light #net .historyRow .debit{color:#ae242e}#net .historyRow .credit{color:#64dca3}.light #net .historyRow .credit{color:#087246}#net #amountNet{font-variant-numeric:tabular-nums}#net .hero small{display:block}#net .hero{margin-bottom:12px}#net .hero .art{opacity:.75}#net .netState{padding:12px 16px}#net details summary{cursor:pointer;font-weight:600}#net .netState button{padding:10px}#net #txNet:empty{display:none}#net section{margin-bottom:14px}#net #statusNet{font-weight:600;color:var(--fg)}#net #estimateNet{font-variant-numeric:tabular-nums}#net a{color:var(--accent);font-size:13px}#net p{line-height:1.5}#net button:disabled{opacity:.58}#net [hidden]{display:none!important}#net #amountNet{font-size:clamp(24px,8vw,36px)}#net button{margin:7px 0}</style>
+</style><script src="/market.js"></script><script src="/settings.js"></script><script src="/kleros.js"></script><script src="/booking-chain.js"></script><script src="/wallet-api.js"></script><script src="/protected.js"></script><script defer src="/embedded.js"></script><script src="/hybrid.js"></script><script src="/chain.js"></script><style>#net{overflow-wrap:anywhere}#net>h2:empty{display:none}#net #gasNet{font-size:12px}#net #amountNet{max-width:80%}#net .quick button{margin:0}#net .quick{margin-top:14px}#net #statusNet{margin:0;font-size:13px}#net .short{margin:4px 0;font-size:12px}#net .address{font:13px/1.6 monospace;word-break:break-all;user-select:all}#net .deposit svg{display:block;margin:12px auto;width:min(100%,208px);height:auto}#net .historyRow{padding:14px 0;border-bottom:1px solid var(--stroke)}#net .historyRow a{display:block;margin-top:6px}#net .historyRow b{color:var(--accent)}#net .historyRow .debit{color:#ff8585}.light #net .historyRow .debit{color:#ae242e}#net .historyRow .credit{color:#64dca3}.light #net .historyRow .credit{color:#087246}#net #amountNet{font-variant-numeric:tabular-nums}#net .hero small{display:block}#net .hero{margin-bottom:12px}#net .hero .art{opacity:.75}#net .netState{padding:12px 16px}#net details summary{cursor:pointer;font-weight:600}#net .netState button{padding:10px}#net #txNet:empty{display:none}#net section{margin-bottom:14px}#net #statusNet{font-weight:600;color:var(--fg)}#net #estimateNet{font-variant-numeric:tabular-nums}#net a{color:var(--accent);font-size:13px}#net p{line-height:1.5}#net button:disabled{opacity:.58}#net [hidden]{display:none!important}#net #amountNet{font-size:clamp(24px,8vw,36px)}#net button{margin:7px 0}</style>
   <style>
     * {
       box-sizing: border-box;
@@ -877,7 +877,7 @@ dialog::backdrop{background:#050604bf;backdrop-filter:blur(6px)}dialog button{ma
 @media(max-width:400px){main{--pad:14px}.coins{font-size:12px}.rate{gap:4px}.rate svg{width:15%}.gate .row b,.review b{overflow-wrap:anywhere}.prefs section{padding-inline:12px}}
 .shell{padding:0;height:100dvh;min-height:0;overflow:hidden;margin:0 auto;border-radius:0}.viewport{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--stroke) transparent;padding:18px var(--pad) 0;display:flex;flex-direction:column;scroll-padding:14px}.viewport>*{flex-shrink:0}.viewport article{flex:1 0 auto}nav{position:static;margin:0;flex:none;padding-top:8px}.prefs .row{margin-inline:0;padding-inline:0}.prefs details{min-width:0;overflow-wrap:anywhere}.prefs details label{flex-wrap:wrap}.prefs details select{max-width:100%}.prefs details .row>*{overflow-wrap:anywhere}.prefs summary{line-height:1.3}.prefs section{overflow:hidden}.pinpage{margin:0 auto;min-height:100dvh}html{scroll-padding:0}
 @media(min-width:565px){.shell,.pinpage{margin:12px auto;border-radius:30px}.shell{height:calc(100dvh - 24px)}.pinpage{min-height:calc(100dvh - 24px)}}
-.prefs label.night{font-size:15px;padding:15px 0}#darkPref{appearance:none;width:52px;height:30px;border-radius:30px;background:#747970;padding:4px;border:none;cursor:pointer}#darkPref:before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:white;transition:transform .16s}#darkPref:checked{background:var(--lime)}#darkPref:checked:before{transform:translateX(22px);background:#151713}#darkPref:focus-visible{outline:2px solid var(--accent);outline-offset:3px}header b{margin-left:auto} 
+.prefs label.night{font-size:15px;padding:15px 0}#darkPref{appearance:none;width:52px;height:30px;border-radius:30px;background:#747970;padding:4px;border:none;cursor:pointer}#darkPref:before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:white;transition:transform .16s}#darkPref:checked{background:var(--lime)}#darkPref:checked:before{transform:translateX(22px);background:#151713}#darkPref:focus-visible{outline:2px solid var(--accent);outline-offset:3px}header b{margin-left:auto}
 </style><style>
 #demoLogin input{font-size:16px;width:100%;padding:14px 16px;border:1px solid var(--stroke);border-radius:16px;background:var(--sub);color:var(--fg)}
 #loginError{color:#ff9999;font-size:14px}.light #loginError{color:#a1192a}#loginError:empty{display:none}
@@ -955,7 +955,23 @@ article.telo-ui #net #liveRateCard{margin:12px 0}
 article.telo-ui .hero.primary .db-coins button[aria-pressed=false]{background:transparent;color:#243004}
 article.telo-ui .hero.primary .db-coins button[aria-pressed=true]{background:#192112;color:#edffbb}
 article.telo-ui .db-travel h1{font-size:clamp(26px,8vw,43px);max-width:100%}
-@media(max-width:365px){article.telo-ui #net .market .equiv{font-size:15px}}</style><script>// Keep Telo's original styles on its own app screens; Privy renders a separate portal.
+@media(max-width:365px){article.telo-ui #net .market .equiv{font-size:15px}}
+.hy h2{font-size:25px;letter-spacing:-.8px}
+.hySource{display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px solid var(--accent);background:var(--olive);padding:16px;border-radius:16px;margin:10px 0 16px}
+.hySource small{margin:0}
+.hyPreview{background:var(--olive);color:var(--accent);padding:16px;border-radius:18px;white-space:pre-line;line-height:1.65;overflow-wrap:anywhere}
+.hy .review .row span{flex-shrink:0}
+.hy .review .row b{min-width:0;overflow-wrap:anywhere}
+.hy .hero h1{font-size:clamp(22px,7vw,36px);overflow-wrap:anywhere}
+.hyLedger .summary span:last-of-type{max-width:44%}
+.hyLedger .summary span,.hyLedger dl dd{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.hyLedger .summary small{white-space:normal;overflow-wrap:anywhere}
+.hyLedger dl button{grid-column:1/-1}
+#net .hyLedger a{color:var(--accent)}
+body>dialog.hyReceipt{width:min(490px,100vw);max-width:100%;height:min(940px,100dvh);max-height:100dvh;margin:auto;padding:0;overflow:hidden;border:0;background:var(--bg)}
+body>dialog.hyReceipt iframe{display:block;width:100%;height:100%;border:none}
+@media(max-width:500px){body>dialog.hyReceipt{border-radius:0}}
+</style><script>// Keep Telo's original styles on its own app screens; Privy renders a separate portal.
 (()=>{
  const own=':where(main.shell,main.pinpage,body > dialog,main.shell *,main.pinpage *,body > dialog *)';
  function split(s){let parts=[],start=0,depth=0,quote=null,escaped=false;for(let i=0;i<s.length;i++){const c=s[i];if(escaped){escaped=false;continue}if(c==='\\'){escaped=true;continue}if(quote){if(c===quote)quote=null;continue}if(c==='"'||c==="'"){quote=c;continue}if(c==='('||c==='[')depth++;if(c===')'||c===']')depth--;if(c===','&&depth===0){parts.push(s.slice(start,i).trim());start=i+1}}parts.push(s.slice(start).trim());return parts}
@@ -966,14 +982,19 @@ article.telo-ui .db-travel h1{font-size:clamp(26px,8vw,43px);max-width:100%}
  function visit(r){if(r instanceof CSSStyleRule)r.selectorText=split(r.selectorText).map(one).join(', ');else if(r instanceof CSSMediaRule||r instanceof CSSSupportsRule)Array.from(r.cssRules).forEach(visit)}
  Array.from(document.querySelectorAll('style')).forEach(s=>Array.from(s.sheet.cssRules).forEach(visit))
 })();
-</script><main class="shell"><div class="viewport">
+</script><style id="privyResponsive">
+/* Keep the SDK's review/signing content intact; constrain only its outer content to the viewport. */
+#privy-dialog #privy-modal-content{box-sizing:border-box;max-width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:500px){#privy-dialog #privy-modal-content{max-width:100vw;max-height:calc(100dvh - 24px)}}
+#privyProfile{display:grid;gap:10px}#privyProfile p,#privyProfile small{margin:0}#privyProfile .address{overflow-wrap:anywhere;word-break:break-word;font-size:12px}
+</style><main class="shell"><div class="viewport">
     <header>
       <strong>Telo<span>.</span></strong
       ><b>Thailand · THB</b><small>Demo</small>
     </header>
     <div id="sessionBar" hidden><small id="status14"></small><details id="mini"><summary>Profile</summary><button onclick="logout14()">Log out</button></details></div>
     <article class="gate"></article>
-    <footer>Telo V18 · No real money</footer>
+    <footer>Telo V21 · No real money</footer>
     </div><nav hidden></nav>
   </main>
   <dialog aria-label="Top up Telo."></dialog>
@@ -1313,18 +1334,15 @@ for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
       [4, 5, 0, 7, 8],
       ["home", "wallet", "scan", "activity", "accountView"],
     );
-    let onChain=person14<2
-    function modeButton(){
-      return person14<2?'<button class=secondary onclick="changeMode()">'+(onChain?'Switch to database demo':'Return to testnet wallet')+'</button>':''
-    }
-    function changeMode(){sequence++;onChain=!onChain;home()}
+    const onChain=true;
+    function modeButton(){return ''}
     function partnerInfo(n){
-      select(n)
-      a.innerHTML='<h2>Database demo only</h2><section><b>Arbitrum Sepolia · Test USDC</b><p>Merchant scans, local transfers, card and QR top-ups and Coinbase are simulations. No payment partner is connected. These actions cannot use testnet funds.</p><button onclick="receiveDemo()">Receive test USDC</button></section>'+modeButton()+'<button class=secondary onclick="home()">Stay on testnet</button>'
+      select(n);
+      a.innerHTML='<h2>Top up</h2><section><b>Arbitrum Sepolia · Test USDC</b><p>Receive test USDC from a compatible testnet wallet. Card and bank funding are not connected in this prototype.</p><button onclick="receiveDemo()">Receive test USDC</button></section><button class=secondary onclick="home()">Back to Home</button>';
     }
     function select(n) { closeTestnet();
       a.classList.add("telo-ui");
-      document.querySelector('footer').textContent=onChain?'Arbitrum Sepolia · Test tokens only':'Database demo · Simulated funds'
+      document.querySelector('footer').textContent='Arbitrum Sepolia · Test tokens only'
       document.querySelector('.viewport').scrollTop=0;
       Array.from(nav.children).forEach(
         (b, j) => {b.className=n===j?"on":"";b.setAttribute("aria-current",n===j?"page":"false")},
@@ -1378,18 +1396,19 @@ function accountView(){
  const check=(key,title)=>`<label>${title}<input type=checkbox ${prefs[key]?'checked':''} onchange="prefs.${key}=this.checked"></label>`;
  a.innerHTML=`<div class=prefs><h2>Profile</h2>
  <div class=person><b>${name.split(' ').map(x=>x[0]).join('')}</b><div><strong>${name}</strong><small>✓ Verified · Demo account</small></div></div>
- <h2>Wallet mode</h2><section><p>${onChain?"Arbitrum Sepolia · Test USDC":"Database demo · Simulated funds"}</p>${modeButton()}</section><h2>Account</h2><section>
+${person14<2?'<h2>Wallet connection</h2><section id=privyProfile></section>':''}<h2>Account</h2><section>
  ${group('Personal information',8,line('Name',name)+line('Email',email)+line('Born',dob)+line('Nationality',country)+'<p>Sample identity · Passport and selfie approved</p>')}
  ${group('Security',0,`<button onclick="askPin('change')">Change demo PIN</button><button class=secondary onclick="askPin('reset')">Reset demo PIN</button>`+check('bio','Biometric login')+`<button onclick="prefs.reset=true;this.textContent='Demo password reset ✓';this.disabled=true" ${prefs.reset?'disabled':''}>${prefs.reset?'Demo password reset ✓':'Simulate password reset'}</button><p>Demo controls only. Device security stays unchanged.</p>`)}
- ${group('Wallets & payment methods',5,onChain?'<p>Privy · Arbitrum Sepolia only. Cards and Coinbase are available in database demo mode.</p><button onclick="wallet()">View wallet</button>':line('Telo. wallet','Primary')+line('Coinbase','Demo link')+'<p>'+cards.join(' · ')+'</p><button onclick="wallet()">View wallets</button><p>Sample cards only</p>')}
+ ${group('Wallets & payment methods',5,onChain?'<p>Privy · Arbitrum Sepolia only. Local payments are simulations; card and bank funding are not connected.</p><button onclick="wallet()">View wallet</button>':line('Telo. wallet','Primary')+line('Coinbase','Demo link')+'<p>'+cards.join(' · ')+'</p><button onclick="wallet()">View wallets</button><p>Sample cards only</p>')}
  </section><h2>Preferences</h2><section><label class=night>Dark mode<input role=switch type=checkbox id=darkPref ${document.documentElement.classList.contains('light')?'':'checked'} onchange="toggleTheme(!this.checked)"></label>
  <button class=item aria-label="Travel rates" onclick="rates()">${icon(6)}Travel rates</button>
  ${group('Currency & language',4,`<label>Preferred currency${onChain?'<select onchange="marketView.choose(this.value)">'+marketView.options()+'</select>':`<select onchange="preferred=+this.value">${demoCurrencies.map(([c,,,name],i)=>'<option value="'+i+'" '+(i===preferred?'selected':'')+'>'+demoCountryNames[i]+' · '+c+'</option>').join('')}</select>`} </label><p>Select the estimate shown on Home and in Travel rates.</p><label>Language<select onchange="prefs.language=this.value">${['English','ไทย','Bahasa Melayu'].map(l=>'<option '+(l===prefs.language?'selected':'')+'>'+l+'</option>').join('')}</select></label><p>Demo preference only. Screens remain in English.</p>`)}
  ${group('Notifications',7,check('pay','Payments & transfers')+check('login','Sign-in alerts')+check('news','Offers')+'<p>No real alerts are sent.</p>')}
  </section><h2>Support</h2><section>
  ${group('Help & support',1,'<p>Checking a payment? Open Activity and tap a transaction for its details. For a pending verification, open View verification status on the locked home screen.</p><p>Offline demo · Live support unavailable</p>')}
- ${group('Privacy & data',8,'<p>Use sample details only. This demo uses no live identity checks or payment services. Demo balances and activity for returning accounts are stored in the sandbox database. Logout clears the PIN session. Your theme stays on this browser.</p>')}
+ ${group('Privacy & data',8,'<p>Use sample details only. This demo uses no live identity checks or payment services. Testnet balances are read from the blockchain. Sample payment activity is stored locally. Logout clears the PIN session. Your theme stays on this browser.</p>')}
  </section><button class=exit onclick="logout14()">Log out</button></div>`;
+ if(person14<2)mountPrivyProfile();
 }
     home();
     const cancel =
@@ -1399,9 +1418,9 @@ function accountView(){
     function readSample() {
       const sample = visibleDemoRails[sampleIndex];
       sampleIndex = (sampleIndex + 1) % visibleDemoRails.length;
-      startFlow(0, sample);
+      if(onChain)return Hybrid.local(sample,person14,true); startFlow(0, sample);
     }
-    function scan() { if(onChain)return partnerInfo(2);
+    function scan() {
       select(2);
       let cells = "";
       for (let i = 0; i < 441; i++) {
@@ -1412,7 +1431,7 @@ function accountView(){
         if (Math.sin(i * 37 + sampleIndex * 7) > 0)
           cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
       }
-      a.innerHTML = `<h2>Scan & Pay</h2><section class="hero scanner" style="text-align:center"><b>Scan a merchant code</b><div class=frame><svg style="position:static;display:block;background:white;margin:auto;width:80%;border-radius:12px" viewBox="-2 -2 25 25" fill="#103736">${cells}${["0 0", "14 0", "0 14"].map((p) => '<g transform="translate(' + p + ')"><path fill-rule="evenodd" d="M0 0H7V7H0Z M1 1H6V6H1Z M2 2H5V5H2Z"/></g>').join("")}</svg></div><small>Camera off · Demo sample ${sampleIndex + 1} of ${visibleDemoRails.length}</small></section><p>The sample automatically sets the merchant and currency.</p><button onclick="readSample()">Scan sample QR</button>${cancel}`;
+      a.innerHTML = `<h2>Scan & Pay</h2><section class="hero scanner" style="text-align:center"><b>Scan a merchant code</b><div class=frame><svg style="position:static;display:block;background:white;margin:auto;width:80%;border-radius:12px" viewBox="-2 -2 25 25" fill="#103736">${cells}${["0 0", "14 0", "0 14"].map((p) => '<g transform="translate(' + p + ')"><path fill-rule="evenodd" d="M0 0H7V7H0Z M1 1H6V6H1Z M2 2H5V5H2Z"/></g>').join("")}</svg></div><small>Camera off · Demo sample ${sampleIndex + 1} of ${visibleDemoRails.length}</small></section><p>The sample automatically detects the payment method, merchant and currency. Sample only: no actual USDC is debited.</p><button onclick="readSample()">Scan sample QR</button>${cancel}`;
     }
     function line(label, v) {
       return (
@@ -1769,7 +1788,7 @@ function change14(i){person14=Number(i);passport14=selfie14=false}
 function display14(html){
  const login=!signed14 && html.includes('demoLogin') || (!signed14 && html.includes('Create demo account'))
  document.querySelector('#branchStyle').disabled=login
- document.querySelector('footer').textContent=login?'V17.5 · Simulation only · No real funds or transfers':'Telo V18 · No real money'
+ document.querySelector('footer').textContent=login?'V17.5 · Simulation only · No real funds or transfers':'Telo V21 · No real money'
 
  document.querySelector('.viewport').scrollTop=0;stage14.innerHTML=html
  bar14.hidden=!signed14||verified14;document.querySelector("#mini").open=false

@@ -3,7 +3,6 @@
 const K=TeloKleros,lower=x=>String(x).toLowerCase(),fmt=(n,d=6)=>{const s=BigInt(n).toString().padStart(d+1,'0');return s.slice(0,-d)+'.'+s.slice(-d).replace(/0+$/,'').padEnd(d===6?2:1,'0')},safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const statuses=['Funds held','Waiting for buyer’s response','Waiting for provider’s response','Waiting for buyer arbitration fee','Waiting for provider arbitration fee','Dispute in Kleros Court','Resolved']
 const rpc=(p,method,...params)=>p.request({method,params})
-window.protectedCard=()=>'<section class="protected-card"><div class=row><b>Protected Pay</b><span class="tag">Kleros · Testnet</span></div><p>Keep payment protected until the service is delivered. Optional for bookings and deposits.</p><button class=secondary onclick="openProtected()">Protected payments ›</button></section>'
 window.openProtected=async()=>{
  if(!verified14||person14>1)return
  if(!onChain){onChain=true;home();return}
@@ -91,7 +90,8 @@ window.openProtected=async()=>{
  async function display(id){
   const t=await K.read(p,id,me,peer),c=await K.timing(p),buyer=t.buyer===lower(me),st=t.status,elapsed=c.now-t.lastFeePaymentTime
   guard();record(id);shown=id
-  const d=$('Details');d.innerHTML='<div class=ledger><h2>#'+id+' · '+safe(statuses[st])+'</h2><div class=row><b>Held balance</b><b>'+fmt(t.amount)+' USDC</b></div><p>You are the '+(buyer?'buyer':'provider')+' · Other party '+safe(name)+'</p><small>Deadline: '+safe(new Date(Number(t.deadline)*1000).toLocaleString())+'</small>'+(st===5?'<p>On-chain dispute ID: '+t.disputeID+'</p><a href="https://v2-testnet.kleros.builders/" target="_blank" rel="noopener noreferrer">Open Kleros Court</a>':'')+'</div>'
+  const d=$('Details');d.innerHTML='<div class=ledger><h2>#'+id+' · '+safe(statuses[st])+'</h2><div class=row><b>Held balance</b><b>'+fmt(t.amount)+' USDC</b></div><p>You are the '+(buyer?'buyer':'provider')+' · Other party '+safe(name)+'</p><small>Deadline: '+safe(new Date(Number(t.deadline)*1000).toLocaleString())+'</small>'+(st===5?'<p>On-chain dispute ID: '+t.disputeID+'</p><a href="https://dev--kleros-v2-testnet.netlify.app/" target="_blank" rel="noopener noreferrer">Open Kleros Court</a>':'')+'</div>'
+  const escrowLink=document.createElement('a');escrowLink.href='https://dev--kleros-escrow-v2.netlify.app/#/transactions/'+id;escrowLink.target='_blank';escrowLink.rel='noopener noreferrer';escrowLink.textContent='View on Kleros Escrow';d.append(escrowLink)
   function action(label,kind,n,feeAction=false,detail=label){
    const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=()=>run(async()=>{
     await connected();const current=await K.read(p,id,me,peer);const value=feeAction?await K.fee(p,current,me):0n

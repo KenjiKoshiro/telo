@@ -1,0 +1,9 @@
+{
+  "name":"telo-booking-contract",
+  "version":"19.0.0",
+  "private":true,
+  "type":"module",
+  "scripts":{"compile":"node compile.cjs","test":"node test.mjs","deploy":"node deploy.mjs","keeper":"node keeper.mjs"},
+  "dependencies":{"viem":"2.58.15"},
+  "devDependencies":{"solc":"0.8.24","ganache":"7.9.2"}
+}

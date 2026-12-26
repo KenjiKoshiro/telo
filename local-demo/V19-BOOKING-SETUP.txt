@@ -1,0 +1,35 @@
+TELO V19 — PROTECTED BOOKINGS (testnet and simulation)
+=====================================================
+NO REAL MONEY. V18's original Privy wallet, direct transfer, rates, database mode and Kleros manual Protected Pay stay unchanged. No GitHub changes.
+
+V19.5: Sample booking simulation and API removed. Actual Protected Pay remains available on Arbitrum Sepolia. Custom booking requires verified deployment.
+
+ACTUAL LIVE TESTNET BOOKINGS — optional deployment required
+The contract and UI are implemented but NOT deployed to a public chain in this release. This mode is intentionally hidden until booking.local.json is written by a successful verified deploy. Existing V18 Protected Pay remains accessible. Never claim a simulated action as an actual Kleros transaction.
+The custom BookingEscrow holds Circle test USDC and is a V2 Kleros arbitrable contract. It uses the official V2 devnet Court on Arbitrum Sepolia, general Court 1 / one juror (not Commerce Court). This test contract is NOT audited and must not be used with real assets.
+A separate reporter test wallet is essential: Nina's local demo login queues her attestation; the user-operated keeper is responsible for reporting that outcome on-chain and automatically calling settle after the challenge window. It cannot transfer arbitrary funds, change the participants, or decide disputes. The keeper must be running; condition-based transactions are not self-executing on Ethereum-compatible chains.
+The public testnet setup is intentionally opt-in. No keys/OTP/seed phrase are needed or included . Never share a private key with an AI or enter a real/mainnet key. Do not use the Justin or Nina wallet's private key; use a separate new test-only reporter wallet with free test ETH for contract deployment, report and settlement fees. Justin/Nina keep their existing Privy accounts.
+
+Manual setup for someone who controls that new test-only wallet:
+A. Open PowerShell in V19.5's booking-contract directory. Install Node.js 24 if needed. Run npm ci --ignore-scripts (optional dependencies; compiled BookingEscrow.json is included). npm run compile reproduces the artifact. npm test runs a local EVM with mock token/court; No test command sends a public-chain transaction.
+B. Pin the included exact POLICY.txt on IPFS using your own approved method. A paid gateway requires separate explicit authorization; no paid upload was performed here. Verify the returned /ipfs/<CID> resolves via https://cdn.kleros.link/ipfs/<CID>. Do not use dummy CIDs, altered policy or unrelated case templates. The deployment script checks the exact file hash.
+C. In the SAME private local PowerShell session (replace example placeholders; never send these in chat):
+   $env:TELO_BOOKING_REPORTER_ADDRESS = "0x<public address of new test-only reporter wallet>"
+   $env:TELO_BOOKING_POLICY_URI = "/ipfs/<actual pinned CID>"
+   node deploy.mjs
+The default is a read-only plan; verify chain 421614, buyer, provider and reporter, Circle USDC, Kleros devnet and exact two ballot choices. Check the court policy.
+D. If you intentionally authorize testnet writes, set only in this local terminal:
+   $env:TELO_BOOKING_TESTNET_ACK = "ARBITRUM_SEPOLIA_ONLY"
+   $env:TELO_BOOKING_REPORTER_KEY = "0x<private key of new TEST-ONLY reporter wallet>"
+   node deploy.mjs --deploy
+Review current fee/parameters and estimated test ETH, type REGISTER TEST TEMPLATE when you want the registry transaction, then DEPLOY TEST BOOKING CONTRACT when you want the deployment. Both prompts are separate. Receipt verification writes booking.local.json (public IDs and bytecode fingerprint only). Existing booking.local.json is protected from overwrite. If any step fails, do not retry blindly; inspect confirmed hashes and contract state.
+E. Start the local V19.5 server in a separate terminal WITHOUT the reporter key. Start-Telo.cmd starts only the HTTP app. Refresh both browsers; Live testnet bookings appears only after the server verifies deployed bytecode, parties, token, court and policy. In your reporter terminal, use:
+   node keeper.mjs
+Dry-run prints only eligible actions; no transactions submitted. If ready to use the narrowly scoped reporter key and testnet gas:
+   node keeper.mjs --run
+Keep this terminal running beside the server; Ctrl+C stops the keeper. Its gas maximum per transaction defaults to 0.001 test ETH; TELO_BOOKING_GAS_BUDGET_WEI can explicitly limit spending further. End by clearing the reporter key environment variable (Remove-Item Env:TELO_BOOKING_REPORTER_KEY).
+F. Justin signs exact USDC approval and booking funding through existing Privy, with demo PIN and wallet confirmations. No browser wallet confirmation is bypassed. Nina sees the booking on the same contract, waits for the date, confirms simulated check-in/no-show in the local provider dashboard, and the keeper reports it. The UI shows queued vs confirmed on-chain state; actual balances reflect confirmed chain settlement. If the keeper is off, the queued outcome remains pending, not paid. Review transaction receipts/contract address on Arbiscan Sepolia.
+G. Challenge before the window ends using either party's Privy wallet; the UI quotes live Kleros arbitration fee and requires explicit Privy approval. A successful challenge opens a real devnet case with receipt/on-chain dispute ID. The disputed booking is frozen until Kleros calls rule. Check https://dev--kleros-v2-testnet.netlify.app/ and submit only safe, agreed test evidence through the appropriate case. The V2 standalone dispute helper is not intended for escrow-created disputes. Never upload actual customer records. Ruling 1 = check-in/full Nina; ruling 2 = no-show/50-50; ruling 0 = disclosed 50/50 fallback. Do not confuse mock Court test with live adjudication.
+
+Implementation verified locally: real Solidity compiled to bytecode and deployed on local isolated Ganache for lifecycle and callback tests with mock Kleros; sample booking ledger auth, date guard, automated settlement, correct split, challenge freeze; app mobile browser entry with two independent sessions. Actual public testnet deployment, live reporter signature and real Kleros ruling remain unverified and intentionally require your own action. No chain writes performed in building this release.
+Sources: Kleros V2 IArbitrableV2/DisputeTemplateRegistry (https://github.com/kleros/kleros-v2), EscrowUniversal official devnet deployment (https://github.com/kleros/escrow-v2/tree/dev/contracts/deployments/arbitrumSepoliaDevnet), Kleros developer overview, https://docs.kleros.io/developers/overview.
