@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'features/activity/activity_screen.dart';
+import 'features/auth/auth_gate_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/rates/rates_screen.dart';
 import 'features/scan/scan_screen.dart';
@@ -39,6 +40,7 @@ class TeloShell extends StatefulWidget {
 
 class _TeloShellState extends State<TeloShell> {
   int _index = 0;
+  String? _user;
 
   static const _tabs = <(IconData, String)>[
     (Icons.home_outlined, 'Home'),
@@ -50,13 +52,26 @@ class _TeloShellState extends State<TeloShell> {
 
   @override
   Widget build(BuildContext context) {
+    if (_user == null) {
+      return AuthGateScreen(
+        onUnlocked: (name) => setState(() => _user = name),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('telo.'),
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Chip(label: Text('Demo mode')),
+            padding: const EdgeInsets.only(right: 8),
+            child: Chip(label: Text('$_user · Verified demo')),
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Log out',
+            onPressed: () => setState(() {
+              _user = null;
+              _index = 0;
+            }),
           ),
         ],
       ),
