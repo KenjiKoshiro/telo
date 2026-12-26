@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Telo. • V14 · Demo wallet</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #e4ebe9;
+      color: #102e30;
+      font:
+        15px Arial,
+        sans-serif;
+    }
+    main {
+      max-width: 424px;
+      margin: auto;
+      background: #fafbf8;
+      padding: 24px 20px;
+      min-height: 100svh;
+    }
+    header,
+    .row,
+    button,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      margin-bottom: 25px;
+    }
+    strong {
+      font-size: 30px;
+      letter-spacing: -2px;
+    }
+    header small {
+      background: #e4f3ee;
+      color: #15614e;
+      border-radius: 30px;
+      padding: 8px 12px;
+    }
+    section {
+      border-radius: 25px;
+      background: white;
+      padding: 21px;
+      border: 1px solid #e6ebe7;
+    }
+    .hero {
+      background:
+        radial-gradient(circle at 100% 0, #19766a, transparent 73%), #073c39;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      border: 0;
+      padding: 24px;
+    }
+    .hero svg {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 48%;
+    }
+    .hero span {
+      position: relative;
+    }
+    h1 {
+      font-size: 43px;
+      letter-spacing: -2px;
+      margin: 10px 0 6px;
+    }
+    small,
+    p {
+      color: #657575;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .hero small {
+      color: #bde3d7;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 17px;
+      padding: 18px 10px;
+      justify-content: center;
+      font: bold 16px Arial;
+      background: #b9fa66;
+      color: #113a31;
+      width: 100%;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .actions {
+      margin: 14px 0 27px;
+    }
+    .alt {
+      background: #e5eeea;
+      width: 69%;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.6px;
+      margin: 24px 0 13px;
+    }
+    .row + .row {
+      border-top: 1px solid #e9eeeb;
+      margin-top: 15px;
+      padding-top: 15px;
+    }
+    i {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf1eb;
+      width: 40px;
+      height: 40px;
+      font: 700 21px Arial;
+      flex: none;
+    }
+    .row div {
+      flex: 1;
+    }
+    .row small {
+      display: block;
+    }
+    aside {
+      text-align: right;
+      font-weight: bold;
+    }
+    aside small {
+      font-weight: 400;
+    }
+    footer {
+      text-align: center;
+      color: #637874;
+      font-size: 12px;
+      margin-top: 21px;
+    }
+    @media (min-width: 500px) {
+      main {
+        margin: 22px auto;
+        border-radius: 35px;
+        min-height: 790px;
+        box-shadow: 0 18px 65px #15393418;
+      }
+    }
+    body {
+      background: linear-gradient(135deg, #d3e7e0, #edf1fa);
+      font: 16px system-ui;
+      color: #112f34;
+    }
+    main {
+      max-width: 565px;
+      background: #f4f7f7;
+      padding: 22px clamp(14px, 4vw, 26px) 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100svh;
+    }
+    header {
+      margin-bottom: 18px;
+    }
+    strong {
+      font: 900 35px Arial;
+      letter-spacing: -2px;
+    }
+    small,
+    p {
+      font-size: 14px;
+    }
+    header b {
+      font-size: 14px;
+      margin-left: auto;
+    }
+    header small {
+      font-weight: 650;
+    }
+    section {
+      box-shadow: 0 5px 15px #143f4006;
+    }
+    .hero {
+      background: linear-gradient(118deg, #052e39, #00675e 66%, #15926e);
+      box-shadow: 0 10px 23px #00543a22;
+    }
+    .hero svg[viewBox="-2 -2 25 25"] {
+      max-width: 220px;
+    }
+    .hero h1 {
+      font-size: clamp(40px, 10vw, 54px);
+      margin: 4px 0;
+    }
+    .coins {
+      position: relative;
+      display: flex;
+      gap: 18px;
+      border-top: 1px solid #ffffff40;
+      padding-top: 15px;
+      margin-top: 18px;
+      font-size: 14px;
+    }
+    .coins b {
+      color: #bcfdd5;
+    }
+    nav,
+    .quick {
+      display: flex;
+      justify-content: space-evenly;
+    }
+    .quick {
+      margin: 19px 0;
+      padding: 15px 4px;
+    }
+    .quick button,
+    nav button {
+      background: none;
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      padding: 4px 0;
+      font: 600 14px system-ui;
+    }
+    .quick i,
+    nav i {
+      width: 51px;
+      height: 51px;
+      border-radius: 18px;
+      background: #e3f6ec;
+      color: #00685b;
+    }
+    .quick button:first-child i,
+    nav button:nth-child(3) i {
+      background: #bafa76;
+      color: #124432;
+    }
+    nav {
+      position: sticky;
+      bottom: 0;
+      margin: 0 clamp(-26px, -4vw, -14px);
+      background: white;
+      border-radius: 25px 25px 0 0;
+      padding: 10px 3px 14px;
+      box-shadow: 0 -8px 22px #0a474410;
+      z-index: 3;
+    }
+    nav button {
+      color: #728386;
+      font-size: 12px;
+      gap: 3px;
+    }
+    nav i {
+      background: none;
+      color: inherit;
+      width: 32px;
+      height: 32px;
+    }
+    nav button:nth-child(3) i {
+      width: 54px;
+      height: 54px;
+      margin-top: -22px;
+      box-shadow: 0 0 0 5px white;
+    }
+    nav .on {
+      color: #007259;
+    }
+    footer {
+      margin: 18px 0 26px;
+    }
+    article {
+      flex: 1;
+    }
+    .rate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      background: #def1ee;
+      padding: 15px 18px;
+      font: 600 15px system-ui;
+    }
+    .rate small {
+      display: block;
+      font-weight: 400;
+    }
+    .rate svg {
+      width: 20%;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    .row {
+      gap: 8px;
+    }
+    @media (max-width: 400px) {
+      .row,
+      .rate,
+      .coins,
+      .quick button,
+      small,
+      header b {
+        font-size: 12px;
+      }
+      .coins {
+        gap: 9px;
+      }
+      section {
+        padding: 15px;
+      }
+      .hero {
+        padding: 18px;
+      }
+      header {
+        gap: 6px;
+      }
+    }
+    @media (min-width: 565px) {
+      main {
+        margin: 12px auto;
+        min-height: calc(100svh - 24px);
+      }
+      nav {
+        border-radius: 25px;
+      }
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: #e5eeec;
+      border-radius: 18px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .tabs button {
+      padding: 13px 3px;
+      background: transparent;
+      font-size: clamp(12px, 3vw, 15px);
+    }
+    .tabs [aria-pressed="true"] {
+      background: #065449;
+      color: white;
+    }
+    .coins {
+      justify-content: space-between;
+      gap: 3px;
+      line-height: 1.7;
+      font-size: clamp(11px, 3vw, 16px);
+    }
+    .coins b {
+      font-size: 0.85em;
+    }
+    .hero svg[viewBox="0 0 180 200"] {
+      opacity: 0.25;
+      bottom: 25%;
+    }
+    em {
+      font: 600 18px system-ui;
+      letter-spacing: 0;
+    }
+    .primary button {
+      margin-top: 22px;
+      padding: 14px;
+    }
+    .primary h1,
+    .external h1 {
+      margin-top: 20px;
+    }
+    .external {
+      background: linear-gradient(116deg, #fff, #e4edff);
+      border-color: #cddcf8;
+      color: #163466;
+    }
+    .external i {
+      background: #195afa;
+      color: white;
+    }
+    .external h1 {
+      font-size: 36px;
+    }
+    .external small {
+      color: #506385;
+    }
+    dialog {
+      width: min(100%, 540px);
+      max-width: 100vw;
+      border: none;
+      border-radius: 28px;
+      margin: auto auto 3vh;
+      padding: 24px;
+      color: #113539;
+    }
+    dialog::backdrop {
+      background: #062a31a1;
+    }
+    dialog h2 {
+      margin: 0;
+    }
+    dialog button {
+      padding: 17px 0;
+      text-align: left;
+      background: transparent;
+      border-radius: 0;
+      border-top: 1px solid #e5eded;
+    }
+    dialog button span {
+      flex: 1;
+    }
+    dialog small {
+      display: block;
+      font-weight: 400;
+    }
+    dialog i {
+      color: #00685b;
+    }
+    dialog button:last-child {
+      color: #55716d;
+      padding-bottom: 3px;
+    }
+    .sample {
+      background: linear-gradient(120deg, #132852, #375ca5);
+      color: white;
+      display: grid;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+    .sample small {
+      color: #deedff;
+    }
+    .sample b {
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+    .sample i {
+      width: 72px;
+      height: 72px;
+      border-radius: 15px;
+      background: #ffffff20;
+      justify-self: center;
+    }
+    .sample svg {
+      width: 50px;
+      height: 50px;
+    }
+    .sample code {
+      font-size: 16px;
+    }
+    @media (max-width: 540px) {
+      dialog {
+        margin-bottom: 0;
+        border-radius: 28px 28px 0 0;
+      }
+    }
+    select {
+      border: 1px solid #dbe6e3;
+      background: white;
+      color: #08534c;
+      padding: 12px;
+      border-radius: 15px;
+      font: 600 14px system-ui;
+    }
+    .ledger .row small {
+      font-size: 13px;
+    }
+    .ledger aside {
+      white-space: nowrap;
+    }
+    .ledger i {
+      color: #057166;
+    }
+    @media (max-width: 440px) {
+      .ledger {
+        padding: 16px 12px;
+      }
+      .ledger i {
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+      }
+      .ledger .row {
+        font-size: 13px;
+      }
+      .ledger .row small {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 365px) {
+      .ledger i {
+        display: none;
+      }
+    }
+    .tx + .tx {
+      border-top: 1px solid #e4ebe8;
+    }
+    .ledger {
+      padding-block: 6px;
+    }
+    .summary {
+      background: transparent;
+      font: inherit;
+      text-align: left;
+      border-radius: 10px;
+      padding: 15px 0;
+      gap: 10px;
+    }
+    .summary span:first-of-type {
+      flex: 1;
+    }
+    .summary span:last-of-type {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .summary small {
+      display: block;
+      font-size: 13px;
+    }
+    .summary svg {
+      flex: none;
+      color: #117667;
+      transition: transform 0.16s;
+    }
+    .summary[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+    .tx dl {
+      margin: 0 0 14px;
+      padding: 14px;
+      background: #eef7f4;
+      border-radius: 15px;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      font-size: 13px;
+      scroll-margin-bottom: 100px;
+    }
+    .tx dl:not([hidden]) {
+      display: grid;
+    }
+    .tx dt {
+      color: #526968;
+    }
+    .tx dd {
+      text-align: right;
+      margin: 0;
+      font-weight: 600;
+    }
+    @media (max-width: 460px) {
+      .summary {
+        font-size: 13px;
+        gap: 6px;
+      }
+      .summary small {
+        font-size: 11px;
+      }
+      .tx dl {
+        font-size: 12px;
+        padding: 12px;
+      }
+    }
+    @media (max-width: 389px) {
+      .summary i {
+        display: none;
+      }
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 0 0 17px;
+      font-size: 14px;
+    }
+    input,
+    form select {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #c6d8d6;
+      border-radius: 14px;
+      background: #f8fbfa;
+      color: #123e37;
+      font: 500 17px system-ui;
+      margin-top: 7px;
+    }
+    input:focus {
+      outline: 2px solid #007665;
+    }
+    #issues {
+      color: #ae2828;
+      font-weight: 600;
+    }
+    .row b,
+    .summary span,
+    .tx dd {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    .row b {
+      text-align: right;
+    }
+    .review .row small {
+      flex: none;
+    }
+    .hero .money {
+      font-size: clamp(24px, 6vw, 36px);
+      letter-spacing: -1px;
+    }
+    .secondary {
+      background: #e1eeea;
+      margin-top: 10px;
+    }
+    .review {
+      margin: 14px 0;
+    }
+    .review .row + .row {
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .entry {
+      margin: 15px 0;
+    }
+    .entry label:last-child {
+      margin: 0;
+    }
+    #preview {
+      background: #e0f3ed;
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .routes {
+      display: grid;
+      gap: 12px;
+    }
+    .routes button {
+      background: white;
+      border: 1px solid #dfe9e7;
+      text-align: left;
+      padding: 18px 14px;
+    }
+    .routes span {
+      flex: 1;
+    }
+    .routes small {
+      display: block;
+      font-weight: 400;
+    }
+    .routes i {
+      color: #06735e;
+    }
+    .entry small {
+      font-weight: 400;
+      display: block;
+      margin-top: 6px;
+    }
+    .entry input {
+      font-variant-numeric: tabular-nums;
+    }
+    .review b {
+      max-width: 60%;
+    }
+    .summary span:last-of-type {
+      white-space: normal;
+      text-align: right;
+    }
+    .scanner {
+      background: radial-gradient(ellipse at center, #385959, #0a2229 80%);
+      padding: 32px 12px;
+    }
+    .frame {
+      width: 80%;
+      max-width: 270px;
+      aspect-ratio: 1;
+      margin: 30px auto;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background:
+        linear-gradient(#b9fa66, #b9fa66) top left/42px 4px no-repeat,
+        linear-gradient(#b9fa66, #b9fa66) bottom right/42px 4px no-repeat;
+      box-shadow: 0 0 0 2px #b9fa66;
+    }
+    .frame:after {
+      content: "";
+      position: absolute;
+      left: 3%;
+      right: 3%;
+      height: 2px;
+      background: #8fff70;
+      box-shadow: 0 0 12px 3px #64ef90aa;
+      top: 45%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .frame:after {
+        animation: sweep 2.2s ease-in-out infinite alternate;
+      }
+    }
+    @keyframes sweep {
+      from {
+        top: 12%;
+      }
+      to {
+        top: 88%;
+      }
+    }
+    .detected {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #daeae7;
+    }
+    .detected b {
+      font-size: 19px;
+    }
+    .detected span {
+      background: #def4e8;
+      color: #00604a;
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    .sources {
+      display: flex;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+    .sources legend {
+      font-weight: 650;
+      padding: 0 0 9px;
+    }
+    .sources label {
+      flex: 1;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      background: white;
+      border: 2px solid #e2eae8;
+      border-radius: 16px;
+      padding: 14px 8px;
+      margin: 0;
+      font-size: 14px;
+    }
+    .sources label:has(:checked) {
+      background: #e2f6ea;
+      border-color: #08745a;
+    }
+    .sources input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex: none;
+      accent-color: #007457;
+    }
+    .sources small {
+      display: block;
+      font-size: 12px;
+    }
+    .swap {
+      margin: 14px 0;
+      background: #e0f3ed;
+      padding: 11px;
+    }
+    .pair b {
+      text-align: right;
+    }
+    .pair small {
+      display: block;
+    }
+    @media (max-width: 400px) {
+      .sources label {
+        font-size: 12px;
+        gap: 4px;
+        padding: 11px 5px;
+      }
+      .sources small {
+        font-size: 11px;
+      }
+      .sources input {
+        width: 13px;
+        height: 13px;
+      }
+    }
+  :root{color-scheme:dark;--bg:#101110;--surface:#1c1d1c;--fg:#fafbf5;--mut:#b8bcb4;--sub:#292b29;--olive:#2b3419;--accent:#d2ff44;--stroke:#373938;--metal:linear-gradient(145deg,#494c48,#222321 75%);--lime:#ceff21;--out:#262825}
+:root.light{color-scheme:light;--bg:#f6f7f3;--surface:#fff;--fg:#151713;--mut:#585d54;--sub:#eff1eb;--olive:#ebf7cb;--accent:#405709;--stroke:#dfe3da;--metal:linear-gradient(145deg,#fff,#d6dad5 80%,#fafafa);--out:#e0e3dc}
+body{background:var(--out);color:var(--fg)}
+main,nav{background:var(--bg)}main{padding-bottom:0;display:flex;flex-direction:column}article{flex:1}
+header strong{font:bold italic 34px Arial;letter-spacing:-2.7px}header strong span{color:var(--accent)}
+header small,.detected span,#preview,.swap,.rate{background:var(--olive);color:var(--accent)}
+header b{font-size:12px}header{gap:8px;margin-bottom:18px}
+section,dialog,.external,.routes button,.sources label,select,input,form select{background:var(--surface);color:var(--fg);border-color:var(--stroke)}
+button{background:var(--lime);color:#101110;border-radius:25px}
+button[style*=transparent],.summary,.quick button,.routes button,dialog button,dialog button:last-child,.tabs button{color:var(--fg)}
+small,p,footer,.external small,.tx dt,nav button{color:var(--mut)}
+i,.routes i,.quick i,.external i,dialog i,.ledger i,header button{background:var(--metal)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1px var(--stroke)}
+header button{width:40px;height:40px;padding:0;flex:none;justify-content:center;margin:0}
+nav i{background:none!important;box-shadow:none;color:inherit!important}
+.quick button:first-child i,nav button:nth-child(3) i,.tabs [aria-pressed=true]{background:var(--lime)!important;color:#111!important}
+nav button:nth-child(3) i{box-shadow:0 0 0 5px var(--bg);border-radius:50%}
+nav{border-top:1px solid var(--stroke);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+nav .on,.summary svg{color:var(--accent)}nav .on:not(:nth-child(3)) i{background:var(--olive)!important}
+.hero{background:linear-gradient(115deg,#e1ff6d,#c6fb00 65%,#adce00);color:#11140a;box-shadow:none}
+.hero small,.coins b{color:#273206}.coins{border-color:#15151544}
+.hero .art{width:83%;right:0;top:0;pointer-events:none}
+.hero h1{font-size:clamp(29px,8.8vw,38px);overflow-wrap:anywhere}
+.hero.primary button{background:#151712;color:#dcff55}
+.quick{padding:2px 0;background:none;border:none;box-shadow:none}.quick button{font-size:12px}
+.rate path{stroke:var(--accent)}.rate small{color:var(--accent)}
+.tx dl,.tabs,.secondary,.alt{background:var(--sub);color:var(--fg)}
+.tx,.row,.summary,.ledger,.review,.tx dl,.entry,dialog button{border-color:var(--stroke)!important}
+.sample,.scanner{background:radial-gradient(ellipse at center,#383b35,#151613 85%);color:white}.sample small,.scanner small{color:#ddff81}
+.frame:after{background:var(--lime)}.sources label:has(:checked){background:var(--olive);border-color:var(--accent)}.sources input{accent-color:var(--accent)}
+#issues{color:#ff928b}.light #issues{color:#af2519}
+h2{letter-spacing:-.6px}h2 small{letter-spacing:0}
+@media(max-width:365px){header b{font-size:10px}.quick button,nav button{font-size:11px}.hero .art{right:-14px}.rate{font-size:11px}}
+[hidden]{display:none!important}
+#sessionBar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px}
+#sessionBar small{color:var(--accent);font-weight:600}
+#sessionBar button,.gate .link{background:transparent;color:var(--fg);width:auto;margin:0;padding:10px 4px;font:600 14px system-ui}
+.gate{padding-bottom:18px}.gate h1{font:740 clamp(28px,7vw,38px)/1.08 system-ui;letter-spacing:-1.6px}.gate h2{margin:0 0 10px}.gate p{margin:12px 0 18px}
+.gate button{margin:12px 0 0;min-height:46px;font:650 16px system-ui}
+.gate .link{margin:5px auto;color:var(--accent)}
+.gate .hero{min-height:155px;display:flex;justify-content:center;flex-direction:column;padding:24px 20px;margin-bottom:18px}
+.gate .hero svg{width:150px;right:-36px;bottom:-22px;transform:rotate(-22deg);opacity:.55}
+.gate .hero h1,.gate .hero small{position:relative;width:79%}
+.gate label{display:block;margin:13px 0 6px;font-size:13px;color:var(--mut)}
+.gate select,.mockfield{width:100%;background:var(--sub);padding:13px;border-radius:14px;font-size:15px;color:var(--fg);overflow-wrap:anywhere}
+.gate .mockfield{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gate .row{font-size:14px}.gate .row b{text-align:right;overflow-wrap:anywhere}
+.gate .steps{display:flex;gap:6px;margin:10px 0 22px}
+.steps span{height:5px;border-radius:10px;background:var(--stroke);flex:1}.steps .filled{background:var(--accent)}
+.gate .eyebrow{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.gate .preview{background:var(--sub);border:1px dashed var(--stroke);border-radius:20px;display:grid;justify-items:center;padding:24px;gap:10px;text-align:center}
+.preview svg{width:105px;height:105px;color:var(--accent)}
+.gate .secondary{background:var(--sub);color:var(--fg)}.gate .okay{background:var(--olive);color:var(--accent);padding:14px;border-radius:14px}
+.gate .dual{display:flex;justify-content:space-between;align-items:center;gap:10px}.gate .dual .link{margin:0}.gate button:disabled{opacity:.42;cursor:default}
+.gate .google{font:800 19px Arial;color:var(--accent)}.gate .quiet{text-align:center;font-size:12px;margin-bottom:0}
+@media(max-width:390px){.gate section{padding:16px}.gate .hero svg{width:115px}.gate .row{font-size:13px}.gate button{font-size:14px}}</style>
+  <main>
+    <header>
+      <strong>Telo<span>.</span></strong
+      ><b>Thailand · THB</b><small>Demo</small>
+    <button id="theme" onclick="toggleTheme()" aria-label="Switch theme"></button></header>
+    <div id="sessionBar" hidden><small id="status14"></small><button onclick="logout14()">Log out</button></div>
+    <article class="gate"></article>
+    <footer>V14 · Simulation only · No real funds or transfers</footer>
+    <nav hidden></nav>
+  </main>
+  <dialog aria-label="Top up Telo."></dialog>
+  <script>
+function toggleTheme(light=!document.documentElement.classList.contains('light')){
+ document.documentElement.classList.toggle('light',light);
+ const el=document.querySelector('#theme');
+ el.title=light?'Switch to dark mode':'Switch to light mode';el.setAttribute('aria-label',el.title);
+ el.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">'+(light?'<path d="M20 15A9 9 0 0 1 9 3A9 9 0 1 0 20 15Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>')+'</svg>';
+ try{localStorage.setItem('teloTheme',light?'light':'dark')}catch{}
+}
+let mode=location.hash.slice(1);try{mode=mode||localStorage.getItem('teloTheme')}catch{}
+toggleTheme(mode==='light')
+
+  </script>
+  <script type="text/plain" id="wallet14">
+    const a = document.querySelector("article"),
+      fmt = (n) =>
+        n.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+    let balance = 1250,
+      coinbase = 350;
+    const wallets = ["Telo. wallet", "Coinbase Wallet"];
+    const available = (i) => Math.round((i ? coinbase : balance) * 100);
+    function adjust(i, delta) {
+      const v = (available(i) + delta) / 100;
+      if (i) coinbase = v;
+      else balance = v;
+    }
+    const fx = [
+      ["THB", "฿", 35, "🇹🇭 Thai baht"],
+      ["MYR", "RM ", 4.4, "🇲🇾 Malaysian ringgit"],
+      ["SGD", "S$ ", 1.3, "🇸🇬 Singapore dollar"],
+    ];
+    const entries = [];
+    const thai = (opts) =>
+      new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "Asia/Bangkok" });
+    const monthFmt = thai({ month: "long", year: "numeric" }),
+      dateFmt = thai({ day: "numeric", month: "short", year: "numeric" }),
+      timeFmt = thai({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    function money(c) {
+      return fmt(c / 100) + " USDC";
+    }
+    function topupLines(k, credit, n = 0, principal = credit) {
+      const fee = Math.round(principal / 100),
+        network = k === 5 && credit < 20000 ? 30 : 0;
+      const display = (x) =>
+        k === 5
+          ? money(x)
+          : k === 3
+            ? "USD " + fmt(x / 100)
+            : fx[n][1] + fmt(x / 100);
+      const rows = [
+        ["Wallet credit", money(credit)],
+        ["Telo. fee · 1%", display(fee)],
+      ];
+      if (k === 5)
+        rows.push([
+          "Demo network fee",
+          network ? "$0.30 · 0.30 USDC" : "Waived · 0.00 USDC",
+        ]);
+      rows.push(["Total charged", display(principal + fee + network)]);
+      return rows;
+    }
+    function record(
+      type,
+      title,
+      value,
+      detail,
+      when = new Date(),
+      source = "",
+      meta = null,
+    ) {
+      const costs = meta?.costs || [];
+      const symbol =
+        type === 1
+          ? "☕"
+          : type === 2
+            ? "↓"
+            : value.startsWith("+")
+              ? "↙"
+              : "↗";
+      const stamp = dateFmt.format(when) + " · " + timeFmt.format(when);
+      const id = "detail-" + entries.length;
+      const method =
+        meta?.method ||
+        (type === 1
+          ? value.includes("฿")
+            ? "PromptPay QR"
+            : value.includes("RM")
+              ? "DuitNow QR"
+              : "PayNow QR"
+          : type === 3
+            ? "Telo. wallet transfer"
+            : {
+                Card: "Debit / credit card",
+                "QR scan": "QR top-up",
+                "Crypto address": "Crypto wallet address",
+              }[detail]);
+      const party = meta?.to || (type === 2 ? "You · Telo. wallet" : title);
+      const role = type === 3 && value.startsWith("+") ? "Sender" : "Recipient";
+      const html = `<div class=tx><button class=summary aria-expanded="false" aria-controls="${id}" onclick="toggleEntry(this)"><i aria-hidden=true>${symbol}</i><span><b>${title}</b><small>${stamp}</small></span><span><b>${value}</b><small>${detail}</small></span><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><dl hidden id="${id}"><dt>${role}</dt><dd>${party}</dd>${source ? "<dt>Source</dt><dd>" + source + "</dd>" : ""}<dt>Method</dt><dd>${method}</dd>${meta?.mask ? "<dt>Demo ID</dt><dd>" + meta.mask + "</dd>" : ""}<dt>Bangkok time</dt><dd>${stamp}</dd>${type === 2 ? costs.map(([key, val]) => "<dt>" + key + "</dt><dd>" + val + "</dd>").join("") : "<dt>Telo. fee</dt><dd>0.00 USDC</dd>"}</dl></div>`;
+      entries.unshift({ type, when, month: monthFmt.format(when), html });
+      entries.sort((a, b) => b.when - a.when);
+    }
+    function toggleEntry(btn) {
+      const panel = btn.nextElementSibling;
+      panel.hidden = !panel.hidden;
+      btn.setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) panel.scrollIntoView({ block: "nearest" });
+    }
+    const samples = [
+      ["12-24 19:42", "Siam Coffee", 140, 0],
+      ["12-24 12:16", "Riverside Kitchen", 525, 0],
+      ["12-23 16:08", "Card", 250],
+      ["12-21 10:33", "Alex Tan", -25],
+      ["12-19 18:25", "Lotus Market", 315, 0],
+      ["12-18 09:13", "Nina Lee", 40],
+      ["12-16 12:07", "Bangkok Bites", 210, 0],
+      ["12-14 16:32", "QR scan", 100],
+      ["12-12 15:11", "Orchard Books", 26, 2],
+      ["12-10 18:37", "Bay Bistro", 45.5, 2],
+      ["12-07 09:25", "Kaya Corner", 7.8, 2],
+      ["12-05 11:12", "Crypto address", 200],
+      ["12-02 20:05", "Maya Lim", -36],
+      ["11-29 15:34", "Merlion Gifts", 19.5, 2],
+      ["11-27 08:10", "Harbour Coffee", 6.5, 2],
+      ["11-24 13:26", "Alex Tan", 30],
+      ["11-21 19:43", "Card", 150],
+      ["11-19 11:15", "Bukit Bakery", 22, 1],
+      ["11-17 14:38", "KL Market", 66, 1],
+      ["11-12 16:40", "Maya Lim", -45],
+      ["11-08 09:55", "QR scan", 100],
+      ["11-05 18:26", "Penang Kitchen", 48.4, 1],
+      ["11-01 10:18", "Island Ferry", 35.2, 1],
+      ["10-30 13:23", "Garden Café", 17.6, 1],
+      ["10-28 18:36", "Crypto address", 300],
+      ["10-25 17:45", "Nina Lee", -20],
+      ["10-21 11:27", "Canal Tours", 700, 0],
+      ["10-19 08:35", "Siam Coffee", 105, 0],
+      ["10-15 20:11", "Night Market", 455, 0],
+      ["10-12 10:10", "Alex Tan", 50],
+      ["10-08 09:14", "Card", 250],
+      ["10-03 17:25", "Bamboo Spa", 875, 0],
+      ["09-29 12:15", "Old Town Lunch", 245, 0],
+      ["09-23 14:22", "River Taxi", 70, 0],
+      ["09-18 10:41", "QR scan", 100],
+      ["09-12 16:34", "Sunrise Snacks", 175, 0],
+      ["09-02 09:20", "Card", 500],
+    ];
+    for (const [stamp, name, v, c] of samples) {
+      const when = new Date("2026-" + stamp.replace(" ", "T") + ":00+07:00");
+      if (c !== undefined)
+        record(
+          1,
+          name,
+          "−" + fx[c][1] + fmt(v),
+          fmt(v / fx[c][2]) + " USDC",
+          when,
+        );
+      else if (["Card", "Crypto address", "QR scan"].includes(name))
+        record(2, "Wallet top-up", "+" + fmt(v) + " USDC", name, when, "", {
+          costs: topupLines(
+            name === "Card" ? 3 : name === "QR scan" ? 4 : 5,
+            v * 100,
+            0,
+            name === "QR scan" ? v * 3500 : v * 100,
+          ),
+        });
+      else
+        record(
+          3,
+          name,
+          (v > 0 ? "+" : "−") + fmt(Math.abs(v)) + " USDC",
+          v > 0 ? "Received" : "Sent",
+          when,
+        );
+    }
+    function tabs(labels, n, fn) {
+      return (
+        "<div class=tabs>" +
+        labels
+          .map(
+            (l, i) =>
+              '<button aria-pressed="' +
+              (i === n) +
+              '" onclick="' +
+              fn +
+              "(" +
+              i +
+              ')">' +
+              l +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function list() {
+      return entries
+        .slice(0, 3)
+        .map((e) => e.html)
+        .join("");
+    }
+    function row(icon, title, sub, value, detail, color = "") {
+      return (
+        '<div class=row><i style="' +
+        color +
+        '">' +
+        icon +
+        "</i><div><b>" +
+        title +
+        "</b><small>" +
+        sub +
+        "</small></div><aside>" +
+        value +
+        "<small>" +
+        detail +
+        "</small></aside></div>"
+      );
+    }
+    const paths = [
+      "M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M2 12H22",
+      "M5 19L19 5M7 5H19V17",
+      "M19 5L5 19M17 19H5V7",
+      "M4 5H20V20H4ZM8 12H16M12 8V16",
+      "M3 10L12 3L21 10V21H15V14H9V21H3Z",
+      "M3 6H21V20H3ZM3 6L16 2V6M21 11H15V15H21",
+      "M3 18V6M3 18H22M7 13L12 8L15 11L21 5",
+      "M4 6H20M4 12H20M4 18H15",
+    ];
+    const icon = (n) =>
+      '<i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+      paths[n] +
+      '"/></svg></i>';
+    const menu = (names, ids, actions) =>
+      names
+        .map(
+          (name, j) =>
+            '<button onclick="' +
+            actions[j] +
+            '()">' +
+            icon(ids[j]) +
+            name +
+            "</button>",
+        )
+        .join("");
+    const nav = document.querySelector("nav");
+    nav.innerHTML = menu(
+      ["Home", "Wallet", "Scan", "Rates", "Activity"],
+      [4, 5, 0, 6, 7],
+      ["home", "wallet", "scan", "rates", "activity"],
+    );
+    function select(n) {
+      scrollTo(0, 0);
+      Array.from(nav.children).forEach(
+        (b, j) => (b.className = n === j ? "on" : ""),
+      );
+    }
+    function wallet() {
+      select(1);
+      a.innerHTML = `<h2>My wallets</h2><section class="hero primary"><div class=row><b>Telo. wallet</b><small>● Primary</small></div><h1>${fmt(balance)} <em>USDC</em></h1><small>Available for payments and transfers</small><button onclick="fund()">Top up</button></section><h2>External wallet</h2><section class=external><div class=row><i>C</i><div><b>Coinbase Wallet</b><small>Simulated connection</small></div></div><h1>${fmt(coinbase)} <em>USDC</em></h1><small>Available for payments and transfers</small></section><button style="margin-top:16px" onclick="moveFunds()">Transfer between wallets</button><h2>Telo. services</h2><section class=quick>${menu(["Scan & Pay", "Send", "Receive"], [0, 1, 2], ["scan", "sendDemo", "receiveDemo"])}</section>`;
+    }
+
+    function activity() {
+      filterActivity(0, "");
+    }
+    let selectedMonth = "";
+    function filterActivity(n, m = selectedMonth) {
+      select(4);
+      selectedMonth = m;
+      const rows = entries.filter(
+        (e) => (!n || e.type === n) && (!m || e.month === m),
+      );
+      const months = [...new Set(entries.map((e) => e.month))];
+      a.innerHTML = `<div class=row><h2>Activity</h2><select aria-label="Activity month" onchange="filterActivity(${n},this.value)"><option value="">All months</option>${months.map((label) => "<option " + (label === m ? "selected" : "") + ">" + label + "</option>").join("")}</select></div>
+ ${tabs(["All", "Payments", "Top-ups", "Transfers"], n, "filterActivity")}
+ <div class=row style="margin-bottom:12px"><small>${rows.length} transaction${rows.length === 1 ? "" : "s"}</small><small>Bangkok time · UTC+7</small></div>
+ <section class=ledger aria-live=polite>${rows.map((e) => e.html).join("") || '<h2>No matching transactions</h2><p>Choose a different month or transaction type.</p><button onclick="activity()">Clear filters</button>'}</section>`;
+    }
+    function quick() {
+      return (
+        "<section class=quick>" +
+        menu(
+          ["Scan & Pay", "Send", "Receive", "Top up"],
+          [0, 1, 2, 3],
+          ["scan", "sendDemo", "receiveDemo", "fund"],
+        ) +
+        "</section>"
+      );
+    }
+    function home() {
+      select(0);
+      a.innerHTML = `<section class=hero><svg class="art" viewBox="0 0 360 180" aria-hidden="true"><defs><linearGradient id="metal" x2="25%" y2="100%"><stop offset="0.0" stop-color="#171910"/><stop offset="0.125" stop-color="#ffffff"/><stop offset="0.25" stop-color="#949691"/><stop offset="0.375" stop-color="#161a11"/><stop offset="0.5" stop-color="#eaffab"/><stop offset="0.625" stop-color="#ffffff"/><stop offset="0.75" stop-color="#151615"/><stop offset="0.875" stop-color="#454943"/><stop offset="1.0" stop-color="#ffffff"/></linearGradient></defs><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-62 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-48 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-34 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-20 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(-6 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(8 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(22 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(36 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(50 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(64 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><ellipse cx="312" cy="94" rx="39" ry="83" transform="rotate(78 312 94)" fill="none" stroke="url(#metal)" stroke-width="8"/><path fill="white" d="M240 12Q242 34 261 36Q242 37 240 60Q238 37 219 36Q238 34 240 12M266 126Q267 140 281 141Q267 142 266 156Q265 142 251 141Q265 140 266 126"/></svg><small>Telo. balance</small><h1>${fmt(balance)} <span style="font-size:.45em;letter-spacing:0">USDC</span></h1><small>Estimated value · Demo rates</small><div class=coins>${fx.map(([code, s, r]) => "<span><b>" + code + "</b><br>" + s + fmt(balance * r) + "</span>").join("")}</div></section>
+${quick()}
+<button class=rate onclick="rates()"><span>🇹🇭 &nbsp;Thai baht<small>Demo rate</small></span><svg viewBox="0 0 90 34"><path fill="none" stroke="#00816e" stroke-width="2.5" d="M0 28L13 19L24 23L38 11L51 17L63 7L74 12L88 3"/></svg><span>1 USDC = ฿35.00 &nbsp;›</span></button>
+<h2>Recent activity <small style="float:right;font-weight:400">Bangkok time</small></h2><section class=ledger>${list()}</section>`;
+    }
+    home();
+    const cancel =
+      '<button style="background:transparent" onclick="home()">Cancel</button>';
+    let sampleIndex = 0;
+    function readSample() {
+      const sample = sampleIndex;
+      sampleIndex = (sampleIndex + 1) % 3;
+      startFlow(0, sample);
+    }
+    function scan() {
+      select(2);
+      let cells = "";
+      for (let i = 0; i < 441; i++) {
+        let x = i % 21,
+          y = (i / 21) | 0;
+        if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12))
+          continue;
+        if (Math.sin(i * 37 + sampleIndex * 7) > 0)
+          cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+      }
+      a.innerHTML = `<h2>Scan & Pay</h2><section class="hero scanner" style="text-align:center"><b>Center the merchant QR in the frame</b><div class=frame><svg style="position:static;display:block;background:white;margin:auto;width:80%;border-radius:12px" viewBox="-2 -2 25 25" fill="#103736">${cells}${["0 0", "14 0", "0 14"].map((p) => '<g transform="translate(' + p + ')"><path fill-rule="evenodd" d="M0 0H7V7H0Z M1 1H6V6H1Z M2 2H5V5H2Z"/></g>').join("")}</svg></div><small>Camera off · Demo sample ${sampleIndex + 1} of 3</small></section><p>Sample codes rotate after each scan.</p><button onclick="readSample()">Scan sample QR</button>${cancel}`;
+    }
+    function line(label, v) {
+      return (
+        "<div class=row><small>" + label + "</small><b>" + v + "</b></div>"
+      );
+    }
+    const sheet = document.querySelector("dialog");
+    const methods = ["Debit / Credit Card", "QR Scan", "Crypto Wallet Address"];
+    const hints = [
+      "Use a sample card",
+      "Preview a scan without a camera",
+      "Preview a USDC deposit address",
+    ];
+    function fund() {
+      sheet.innerHTML =
+        "<h2>Top up Telo.</h2><p>Choose a demo method</p>" +
+        methods
+          .map(
+            (name, j) =>
+              '<button aria-label="' +
+              name +
+              '" onclick="fundingPreview(' +
+              j +
+              ')">' +
+              icon([3, 0, 5][j]) +
+              "<span>" +
+              name +
+              "<small>" +
+              hints[j] +
+              "</small></span>›</button>",
+          )
+          .join("") +
+        '<button onclick="sheet.close()">Cancel</button>';
+      sheet.showModal();
+    }
+    function fundingPreview(j) {
+      sheet.close();
+      startFlow(3 + j, j === 1 ? 0 : 3);
+    }
+    function rates(n = 0) {
+      select(3);
+      const [code, s, r, name] = fx[n];
+      a.innerHTML = `<h2>Travel rates</h2>${tabs(
+        fx.map((f) => f[0]),
+        n,
+        "rates",
+      )}<section class=hero><small>${name} · Demo rate</small><h1>${s + fmt(r)}</h1>per USDC</section><h2>Currency guide · ${code}</h2><section>${[5, 10, 20, 50, 100].map((v) => line(v + " USDC", s + fmt(v * r))).join("")}</section><p>Demo rates · No Telo. fee on payments or transfers.</p><button onclick="scan()">Scan & Pay</button>`;
+    }
+    function sendDemo() {
+      routes(1);
+    }
+    function receiveDemo() {
+      routes(2);
+    }
+    const rails = ["PromptPay", "DuitNow", "PayNow", "External crypto wallet"];
+    const countries = ["🇹🇭 Thailand", "🇲🇾 Malaysia", "🇸🇬 Singapore"];
+    const prefixes = ["+66 8•• •••", "+60 1•• •••", "+65 8•••"];
+    const people = ["Narin P.", "Mei L.", "Jia T."];
+    const shops = ["Mali Café", "Bukit Bakery", "Bay Bistro"];
+    const networks = ["Base", "Ethereum", "Solana"];
+    const titles = ["Scan & Pay", "Send", "Receive", ...methods];
+
+    let draft, quoteData;
+    function routes(k) {
+      select(1);
+      a.innerHTML = `<h2>${k === 1 ? "Send to" : "Receive via"}</h2><p>${k === 1 ? "Send USDC to a wallet or local currency to a linked bank account or e-wallet." : "Preview a USDC deposit or a local QR request."}</p><div class=routes>${[3, 0, 1, 2].map((n) => '<button aria-label="' + rails[n] + '" onclick="startFlow(' + k + "," + n + ')">' + icon(n === 3 ? 5 : k === 1 ? 1 : 0) + "<span>" + rails[n] + "<small>" + (n === 3 ? "USDC · Choose network" : countries[n] + " · " + fx[n][0] + " · " + (k === 1 ? "Mobile number" : "QR request")) + "</small></span>›</button>").join("")}</div><p>Simulation only. Never enter real account details.</p>${cancel}`;
+    }
+    function startFlow(k, n = 0) {
+      draft = {
+        k,
+        n,
+        source: 0,
+        network: 0,
+        id: n === 3 ? "DEMO-A4B2" : "4821",
+        amount: n === 3 ? (k === 3 ? "100" : "25") : ["350", "44", "13"][n],
+        card: 0,
+      };
+      editFlow();
+    }
+    function options(items, n) {
+      return items
+        .map(
+          (v, i) =>
+            '<option value="' +
+            i +
+            '" ' +
+            (n === i ? "selected" : "") +
+            ">" +
+            v +
+            "</option>",
+        )
+        .join("");
+    }
+    const cards = ["Visa •••• 4242", "Mastercard •••• 8080"];
+    function editFlow() {
+      quoteData = null;
+      const { k, n, network, id, amount, card } = draft;
+      select(k === 0 ? 2 : 1);
+      const local = n < 3;
+      let inputs = "";
+      if (k === 3)
+        inputs =
+          "<label>Sample card<select name=card>" +
+          options(cards, card) +
+          "</select><small>Demo only · No card details needed</small></label>";
+      else if (local) {
+        if (k === 0)
+          inputs = `<div class=detected><div><b>${shops[n]}</b><small>${rails[n]} QR · ${fx[n][0]}</small></div><span>✓ Detected</span></div>`;
+        if (k === 4)
+          inputs =
+            "<label>QR method and currency<select name=rail>" +
+            options(
+              rails.slice(0, 3).map((r, i) => r + " QR · " + fx[i][0]),
+              n,
+            ) +
+            "</select></label>";
+        if (k === 1)
+          inputs +=
+            '<label>Test mobile · last 4 digits<input name=proxy maxlength=4 inputmode=numeric value="' +
+            id +
+            '"><small>' +
+            prefixes[n] +
+            " XXXX · Linked bank account or e-wallet</small></label>";
+      } else {
+        inputs =
+          "<label>USDC network<select name=network>" +
+          options(networks, network) +
+          "</select></label>";
+        if (k === 1)
+          inputs +=
+            '<label>Test wallet address<input name=proxy maxlength=13 value="' +
+            id +
+            '"><small>Use DEMO- followed by 4–8 letters or digits.</small></label>';
+      }
+      a.innerHTML = `<h2>${titles[k]}${k === 1 || k === 2 ? " · " + rails[n] : ""}</h2>${k < 2 ? "" : "<section class=hero><small>Telo. balance</small><h1 class=money>" + fmt(balance) + " USDC</h1></section>"}<p>Simulation only. Use test details. No funds move.${k === 5 ? " The $0.30 demo network fee is waived for credits of 200 USDC or more. The 1% Telo. fee still applies." : ""}</p><form autocomplete=off onsubmit="event.preventDefault();reviewFlow(this)" oninput="refreshQuote(this)">${k < 2 ? "<fieldset class=sources><legend>Pay from</legend>" + wallets.map((w, i) => '<label><input type=radio name=source value="' + i + '" ' + (i === draft.source ? "checked" : "") + "><span>" + w + "<small>" + money(available(i)) + "</small></span></label>").join("") + "</fieldset>" : ""}<section class=entry>${inputs}<label><span id=unit></span><input name=amount aria-label="Amount" inputmode=decimal maxlength=12 value="${amount}"></label></section><div id=preview aria-live=polite></div><p role=alert id=issues></p><button>Review</button></form>${k ? '<button class=secondary onclick="' + (k >= 3 ? "fund()" : "routes(" + k + ")") + '">Change method</button>' : ""}${cancel}`;
+      refreshQuote(a.querySelector("form"));
+    }
+    function refreshQuote(form) {
+      const f = form.elements,
+        k = draft.k,
+        n = Number(f.rail?.value ?? draft.n),
+        net = Number(f.network?.value ?? draft.network),
+        card = Number(f.card?.value ?? 0);
+      const id = f.proxy?.value.trim().toUpperCase() || "",
+        amount = f.amount.value.trim().replace(",", ".");
+      const local = n < 3,
+        out = k < 2,
+        crypto = !local && k !== 3;
+      const [code, s, r] = local ? fx[n] : ["USDC", "", 1];
+      const method = local
+        ? rails[n] + (k === 1 ? " mobile" : " QR")
+        : crypto
+          ? "USDC · " + networks[net]
+          : "Card top-up";
+      const mask = local
+        ? k === 1
+          ? prefixes[n] + " " + (/^\d{4}$/.test(id) ? id : "XXXX")
+          : "QR •••• " + [3102, 6204, 9158][n]
+        : crypto
+          ? k === 1
+            ? "DEMO-••••" +
+              (/^DEMO-[A-Z0-9]{4,8}$/.test(id) ? id.slice(-4) : "")
+            : "DEMO-" + networks[net].toUpperCase() + "-ONLY"
+          : cards[card];
+      const name =
+        k === 0
+          ? shops[n]
+          : k === 1
+            ? local
+              ? people[n]
+              : "External wallet"
+            : k === 2
+              ? local
+                ? "Sample QR payer"
+                : "External wallet"
+              : "Wallet top-up";
+      const label =
+        k === 0
+          ? "Sample merchant"
+          : k === 1
+            ? "Sample recipient"
+            : k === 2
+              ? "Sample sender"
+              : "Destination";
+      const recipient = k >= 3 ? "Telo. wallet" : name;
+      const info =
+        method +
+        " · " +
+        mask +
+        "<br>" +
+        label +
+        " · " +
+        recipient +
+        (k === 1 ? " (unverified)" : "") +
+        (local && k !== 1 ? " · Sample QR" : "");
+      document.getElementById("unit").textContent =
+        (k === 0
+          ? "Merchant receives"
+          : k === 1
+            ? "Recipient gets"
+            : k === 2
+              ? "Request amount"
+              : k === 4
+                ? "Before fee"
+                : k >= 3
+                  ? "Wallet credit"
+                  : "Amount") +
+        " (" +
+        code +
+        ")";
+      const box = document.getElementById("preview");
+      box.innerHTML = k === 0 ? "Demo quote" : info;
+      document.getElementById("issues").textContent = "";
+      if (k === 1 && !(local ? /^\d{4}$/ : /^DEMO-[A-Z0-9]{4,8}$/).test(id))
+        return (
+          "Use " +
+          (local ? "four test digits." : "a test address such as DEMO-B123.")
+        );
+      if (
+        !/^(?:\d{1,8}(?:\.\d{1,2})?|\.\d{1,2})$/.test(amount) ||
+        Number(amount) <= 0
+      )
+        return "Enter a positive amount with up to two decimal places.";
+      const cents = Math.round(Number(amount) * 100),
+        base = Math.round((cents * 100) / Math.round(r * 100)),
+        total = base,
+        costs =
+          k >= 3 ? topupLines(k, base, n, cents) : [["Telo. fee", "0.00 USDC"]];
+      if (!base) return "Enter an amount worth at least 0.01 USDC.";
+      const fiat = s + fmt(cents / 100),
+        rate = "1 USDC = " + s + fmt(r);
+      box.innerHTML +=
+        "<br>" +
+        (local ? rate + "<br>" : "") +
+        costs.map(([key, val]) => key + " · <b>" + val + "</b>").join("<br>") +
+        (k < 3
+          ? "<br><b>" +
+            (out ? "You pay " : "Telo. receives ") +
+            money(total) +
+            "</b>"
+          : "");
+      const source = out ? Number(f.source.value) : 0;
+      if (out && total > available(source))
+        return "Insufficient funds in " + wallets[source] + ".";
+      const data =
+        (out ? line("Pay from", wallets[source]) : "") +
+        line(label, recipient) +
+        line("Demo method", method) +
+        line(
+          k === 3
+            ? "Sample card"
+            : local && k === 1
+              ? "Test mobile"
+              : crypto
+                ? "Demo address"
+                : "Sample QR",
+          mask,
+        ) +
+        (local
+          ? line(out ? "Local payout" : "Local amount", fiat + " " + code) +
+            line("Demo rate", rate) +
+            (k === 4 ? "" : line("Converted", money(base)))
+          : "") +
+        costs.map(([key, val]) => line(key, val)).join("");
+      return {
+        total,
+        data,
+        name,
+        local,
+        fiat,
+        method,
+        mask,
+        costs,
+        fields: { k, n, source, network: net, id, amount, card },
+      };
+    }
+    function reviewFlow(form) {
+      const q = refreshQuote(form);
+      if (typeof q === "string") {
+        document.getElementById("issues").textContent = q;
+        return;
+      }
+      draft = q.fields;
+      quoteData = q;
+      renderFlow(false);
+    }
+    function renderFlow(done) {
+      const { k } = draft,
+        { total, data } = quoteData;
+      select(k === 0 ? 2 : 1);
+      a.innerHTML = `<h2>${done ? "Demo receipt" : "Review · " + titles[k]}</h2><section class=hero><small>${done ? (k < 2 ? "✓ Paid from " + wallets[draft.source] : "✓ Received in Telo.") : k < 2 ? "You pay" : k >= 3 ? "Wallet credit" : "You receive"}</small><h1 class=money>${money(total)}</h1></section><p>Simulation only · Sample identities are unverified.</p><section class=review>${data}${line(done ? "Wallet balance" : "Balance after", money(available(draft.source) + (done ? 0 : k < 2 ? -total : total)))}</section>${done ? '<button onclick="home()">Done</button><button class=secondary onclick="activity()">View activity</button>' : '<button onclick="completeFlow()">' + (k === 2 ? "Simulate receipt" : k >= 3 ? "Confirm demo top-up" : "Confirm demo payment") + '</button><button class=secondary onclick="editFlow()">Edit details</button>' + cancel}`;
+    }
+    function completeFlow() {
+      if (!quoteData) return;
+      const { k } = draft,
+        { total, name, local, fiat, method, mask, costs } = quoteData;
+      adjust(draft.source, k < 2 ? -total : total);
+      const type = k === 0 ? 1 : k >= 3 ? 2 : 3;
+      const sign = k < 2 ? "−" : "+";
+      record(
+        type,
+        name,
+        sign + (local && k !== 4 ? fiat : money(total)),
+        local && k !== 4
+          ? money(total)
+          : k === 3
+            ? "Card"
+            : k === 4
+              ? "QR scan"
+              : k === 5
+                ? "Crypto address"
+                : k === 1
+                  ? "Sent"
+                  : "Received",
+        new Date(),
+        k < 2 ? wallets[draft.source] : "",
+        { method, mask, costs },
+      );
+      renderFlow(true);
+      quoteData = null;
+    }
+    let pendingMove = null;
+    function moveFunds(from = 0, amount = "") {
+      select(1);
+      pendingMove = null;
+      const side = (label, i) =>
+        '<div class="pair row"><small>' +
+        label +
+        "</small><b>" +
+        wallets[i] +
+        "<small>" +
+        money(available(i)) +
+        "</small></b></div>";
+      a.innerHTML = `<h2>Transfer between wallets</h2><section>${side("From", from)}<button class=swap onclick="moveFunds(${1 - from},document.getElementById('moveAmount').value)">⇅ Swap direction</button>${side("To", 1 - from)}</section><form onsubmit="event.preventDefault();reviewMove(${from},this.elements.amount.value)"><section class=entry><label>Amount (USDC)<input id=moveAmount name=amount inputmode=decimal maxlength=12 placeholder="0.00" autocomplete=off></label></section><p>Demo fee · 0.00 USDC. No conversion or blockchain transfer.</p><p id=issues role=alert></p><button>Review transfer</button></form><button class=secondary onclick="wallet()">Cancel</button>`;
+      document.getElementById("moveAmount").value = amount;
+    }
+    function reviewMove(from, raw) {
+      const value = raw.trim().replace(",", "."),
+        cents = Math.round(Number(value) * 100),
+        issue = document.getElementById("issues");
+      if (!/^(?:\d{1,8}(?:\.\d{1,2})?|\.\d{1,2})$/.test(value) || cents < 1) {
+        issue.textContent =
+          "Enter a positive amount with up to two decimal places.";
+        return;
+      }
+      if (cents > available(from)) {
+        issue.textContent = "Insufficient funds in " + wallets[from] + ".";
+        return;
+      }
+      pendingMove = { from, cents };
+      moveReceipt(false, pendingMove);
+    }
+    function moveReceipt(done, { from, cents }) {
+      select(1);
+      const after = (i) =>
+        money(available(i) + (done ? 0 : i === from ? -cents : cents));
+      a.innerHTML = `<h2>${done ? "Demo transfer complete" : "Review transfer"}</h2><section class=hero><small>Between your wallets</small><h1 class=money>${money(cents)}</h1></section><section class=review>${line("From", wallets[from]) + line("To", wallets[1 - from]) + line("Demo fee", "0.00 USDC")}</section><h2>${done ? "Updated balances" : "Balances after transfer"}</h2><section class=review>${line(wallets[0], after(0)) + line(wallets[1], after(1))}</section>${done ? '<button onclick="wallet()">Back to wallet</button><button class=secondary onclick="activity()">View activity</button>' : '<button onclick="commitMove()">Confirm demo transfer</button><button class=secondary onclick="moveFunds(' + from + ",(" + cents + '/100).toFixed(2))">Edit transfer</button><button class=secondary onclick="wallet()">Cancel</button>'}`;
+    }
+    function commitMove() {
+      if (!pendingMove) return;
+      const move = pendingMove,
+        { from, cents } = move;
+      pendingMove = null;
+      if (cents > available(from)) return moveFunds(from);
+      adjust(from, -cents);
+      adjust(1 - from, cents);
+      record(
+        3,
+        from ? "Coinbase → Telo." : "Telo. → Coinbase",
+        money(cents),
+        "Between wallets",
+        new Date(),
+        wallets[from],
+        {
+          to: wallets[1 - from],
+          method: "Wallet transfer",
+          fee: 0,
+          mask: "MOVE-" + (entries.length + 1),
+        },
+      );
+      moveReceipt(true, move);
+    }
+  </script>
+<script>
+const stage14=document.querySelector('article'),bar14=document.querySelector('#sessionBar'),status14=document.querySelector('#status14')
+const travelers=[
+ ['Alex Tan','alex@example.test','12 Apr 1996','Singapore'],
+ ['Maya Lin','maya@example.test','07 Sep 1994','Malaysia'],
+ ['Narin Dee','narin@example.test','15 Jun 1998','Thailand']]
+let person14=0,signed14=false,verified14=false,passport14=false,selfie14=false,reset14=false
+const profile14=()=>travelers[person14]
+function change14(i){person14=Number(i);passport14=selfie14=false}
+function display14(html){
+ scrollTo(0,0);stage14.innerHTML=html
+ bar14.hidden=!signed14
+ document.querySelector('header b').textContent=verified14?'Thailand · THB':'V14'
+ status14.textContent=signed14?profile14()[0]+' · '+(verified14?'Verified demo':'Wallet locked'):''
+}
+function btn14(text,action,style=''){return '<button class="'+style+'" onclick="'+action+'">'+text+'</button>'}
+function banner14(title,caption){return `<section class=hero><svg aria-hidden=true viewBox="0 0 150 180" fill="none" stroke="#354508">${Array.from({length:18},(_,i)=>'<ellipse cx="76" cy="90" rx="'+(72-i*3)+'" ry="83" transform="rotate('+i*5+' 76 90)"/>').join('')}</svg><h1>${title}</h1><small>${caption}</small></section>`}
+function picker14(action){return '<label for="profile14">Sample traveler</label><select id="profile14" onchange="change14(this.value);'+action+'">'+travelers.map(([name],i)=>'<option value="'+i+'" '+(i===person14?'selected':'')+'>'+name+'</option>').join('')+'</select>'}
+function field14(title,value){return '<label>'+title+'</label><div class=mockfield>'+value+'</div>'}
+const back14=()=>btn14('Back to log in','login14()','link')
+function login14(signup=false){
+ const [name,email]=profile14()
+ display14(banner14(signup?'Join Telo.':'Welcome back.',signup?'Create a sample travel wallet.':'Your travel wallet, wherever you land.')+
+ (reset14&&!signup?'<p class=okay>Demo password reset. Your new sample password is ready.</p>':'')+
+ '<section><h2>'+(signup?'Sign up':'Log in')+'</h2><small>Offline demo · Use the sample accounts below. No personal details required.</small>'+
+ picker14('login14('+signup+')')+field14('Email',email)+field14('Sample password',reset14?'••••••••••••':'••••••••')+
+ (signup?'<p>Creating a demo account starts a fresh wallet. Complete identity verification to unlock it.</p>':btn14('Forgot password?','recovery14(0)','link'))+
+ btn14(signup?'Create demo account':'Log in with demo account','begin14()')+
+ btn14('<span class=google>G</span> Continue with Google · Demo','google14()','secondary')+'</section>'+
+ (signup?back14():btn14('New to Telo? Sign up','change14(1);login14(true)','link')))
+}
+function recovery14(step){
+ const [name,email]=profile14()
+ display14(banner14(['Reset password','Check your inbox','New password'][step],'Simulated reset · No email is sent.')+'<section>'+
+ (step===0?picker14('recovery14(0)')+field14('Demo email',email)+btn14('Send reset link','recovery14(1)'):
+ step===1?'<p>Sample reset link for '+email+'</p>'+btn14('Open simulated reset link','recovery14(2)'):
+ field14('New sample password','••••••••••••')+field14('Confirm sample password','••••••••••••')+'<p>These placeholders simulate a matching pair. No password is saved.</p>'+btn14('Reset password','reset14=true;login14()'))+'</section>'+back14())
+}
+function google14(){
+ display14(banner14('Choose an account','Google sign-in · Simulation')+'<section><small>Sample profiles only. No Google connection.</small>'+travelers.map(([name,email],i)=>btn14(name+'<br>'+email,'change14('+i+');begin14()','secondary')).join('')+'</section>'+back14())
+}
+function begin14(){
+ signed14=true;verified14=passport14=selfie14=reset14=false
+ display14(banner14('Wallet locked','Identity verification required')+'<section><h2>Hi, '+profile14()[0]+'</h2><p>Complete four quick demo steps to open your Telo wallet.</p>'+['Personal details','Passport','Selfie','Review'].map((t,i)=>'<div class=row><i>'+(i+1)+'</i><div>'+t+'</div></div>').join('')+'<p>No real ID, file or camera access is needed.</p></section>'+btn14('Start verification','kyc14(1)'))
+}
+function detail14(key,value){return '<div class=row><small>'+key+'</small><b>'+value+'</b></div>'}
+function kyc14(step){
+ if(!signed14||verified14||step>2&&!passport14||step>3&&!selfie14)return
+ const [name,email,dob,nation]=profile14(),doc=step===2,ready=doc?passport14:selfie14
+ const details=detail14('Full name',name)+detail14('Date of birth',dob)+detail14('Nationality',nation)+detail14('Email',email)
+ let content=''
+ if(step===1)content='<p>Check the fictional details for your selected profile.</p><section>'+details+'</section>'
+ else if(step===4)content='<p>Review this sample identity before unlocking your wallet.</p><section>'+details+detail14('Passport','DEMO-00'+(person14+1))+detail14('Selfie','Sample captured')+'</section><p>Verification is simulated locally. Nothing is submitted to an identity service.</p>'
+ else content='<p>'+(doc?'Use the sample passport. No files will be opened.':'Use the sample portrait. Your camera stays off.')+'</p><div class=preview><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">'+(doc?'<rect x="18" y="6" width="65" height="88" rx="8"/><circle cx="50" cy="43" r="19"/><ellipse cx="50" cy="43" rx="9" ry="19"/><path d="M31 43H69M34 76H66"/>':'<path d="M5 26V6H26M74 6H95V26M5 74V94H26M74 94H95V74"/><circle cx="50" cy="37" r="18"/><path d="M20 84Q23 62 50 62T80 84"/>')+'</svg><b>'+name+'</b><small>'+(doc?'DEMO-00'+(person14+1):'Portrait placeholder')+'</small></div>'+(ready?'<p class=okay>✓ '+(doc?'Sample passport attached':'Sample selfie captured')+'</p>':btn14(doc?'Simulate passport upload':'Simulate selfie',doc?'passport14=true;kyc14(2)':'selfie14=true;kyc14(3)'))
+ display14('<div class=eyebrow>IDENTITY CHECK · '+step+' / 4</div><div class=steps>'+[1,2,3,4].map(i=>'<span class="'+(i<=step?'filled':'')+'"></span>').join('')+'</div><h1>'+['Personal details','Passport upload','Take a selfie','Review details'][step-1]+'</h1>'+content+
+ (step===4?btn14('Verify and unlock wallet','unlock14()'):step===1||ready?btn14('Continue','kyc14('+(step+1)+')'):'')+(step>1?btn14('Back','kyc14('+(step-1)+')','link'):''))
+}
+function unlock14(){
+ if(!signed14||verified14||!passport14||!selfie14)return
+ verified14=true;display14('');stage14.classList.remove('gate')
+ document.querySelector('nav').hidden=false
+ const walletScript=document.createElement('script')
+ walletScript.textContent=document.getElementById('wallet14').textContent
+ document.body.appendChild(walletScript)
+}
+function logout14(){
+ signed14=verified14=passport14=selfie14=reset14=false;person14=0
+ document.querySelector('nav').hidden=true
+ display14('');location.reload()
+}
+login14()
+</script>
+</html>
+
