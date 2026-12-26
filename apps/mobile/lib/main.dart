@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'features/activity/activity_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/rates/rates_screen.dart';
 import 'features/scan/scan_screen.dart';
@@ -67,12 +68,7 @@ class _TeloShellState extends State<TeloShell> {
                   ? const ScanScreen()
                   : _index == 3
                       ? const RatesScreen()
-          : Center(
-              child: Text(
-                '${_tabs[_index].$2} — coming soon\nSimulation only · No real funds',
-                textAlign: TextAlign.center,
-              ),
-            ),
+                      : const ActivityScreen(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
