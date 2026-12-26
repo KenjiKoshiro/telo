@@ -1,0 +1,16 @@
+Telo V16 | Windows quick start
+1. Install Node.js 24 LTS from https://nodejs.org/ if needed.
+2. Extract Telo-V16.zip into a new folder, for example C:\Telo16. Leave V15 intact.
+3. Double-click C:\Telo16\telo-v16\Start-Telo.cmd and keep the terminal open.
+   Alternatively run node server.mjs inside the extracted telo-v16 folder.
+4. Open http://127.0.0.1:4175/ in Chrome or Brave. Do not open index.html directly.
+5. Use justin@example.test or nina@example.test and the fictional password test1234.
+6. Connect the corresponding MetaMask account on Arbitrum Sepolia, chain ID 421614.
+   Port 4175 is a new origin. You may need to grant site access again. No signature required.
+7. On Home or Wallet select THB, MYR, SGD or VND. Profile > Travel rates shows all four.
+8. Ctrl+C stops the local server. No GitHub or Supabase setup is required.
+
+CoinGecko provides market estimates only. Test USDC has no cash value. No exchange occurs.
+The keyless endpoint shares IP limits. If needed, set COINGECKO_DEMO_API_KEY as an environment
+variable on the server before launching. Never paste keys into the frontend or shared files.
+See README.txt for the cache, stale-price handling and separate database demo.

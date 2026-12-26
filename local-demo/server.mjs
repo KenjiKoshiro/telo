@@ -1,0 +1,72 @@
+import {market} from './market.mjs'
+const rates=market()
+import {PGlite} from '@electric-sql/pglite'
+import {readFileSync as read,readdirSync} from 'node:fs'
+import {createServer} from 'node:http'
+import {randomUUID} from 'node:crypto'
+const remote=process.env.TELO_SANDBOX_URL, key=process.env.TELO_PUBLIC_KEY
+if(remote&&(!key||remote.includes('xqyiwixwcntajijuuelq')||!/^https:\/\/[a-z0-9]+\.supabase\.co$|^http:\/\/127\.0\.0\.1:54321$/.test(remote)))throw Error('Use a separate sandbox with a public key')
+const sessions=new Map(),names=['justin','nina','narin'].map(x=>x+'@example.test'),ids=names.map(()=>randomUUID())
+let db
+if(!remote){
+ db=new PGlite(process.env.TELO_MEMORY?undefined:'./demo-data')
+ if(!(await db.query("select to_regclass('public.wallets') as t")).rows[0].t){
+ const dir='supabase/migrations/'
+ await db.exec("begin;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as 'select null::uuid';create role anon;create role authenticated;create role service_role;"+readdirSync(dir).sort().map(f=>read(dir+f,'utf8').replace('create extension if not exists pgcrypto;','')).join('\n')+'commit;')
+ }
+ for(let i=0;i<2;i++){
+ const row=(await db.query('select id from profiles where email=$1',[names[i]])).rows[0]
+ if(row)ids[i]=row.id
+ else {await db.query('insert into auth.users values($1)',[ids[i]]);await call({id:ids[i],email:names[i]},'/demo-account',{})}
+ }
+}
+async function upstream(path,token,body){
+ const res=await fetch(remote+path,{method:body?'POST':'GET',headers:{apikey:key,...(token?{Authorization:'Bearer '+token}:{}),'content-type':'application/json'},body:JSON.stringify(body)})
+ if(path.endsWith('logout')&&res.ok)return {}
+ const value=await res.json()
+ if(!res.ok)throw Error(value.error_description||value.error||'Sandbox request failed')
+ return value
+}
+async function call(s,path,data){
+ if(remote)return upstream('/functions/v1/api'+path,s.token,data)
+ return (await db.query('select v15($1,$2,$3,$4) as result',[s.id,s.email,path,JSON.stringify(data||{})])).rows[0].result
+}
+const host='127.0.0.1:4175'
+createServer(async(req,res)=>{
+ res.setHeader('Cache-Control','no-store')
+ const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
+ try{
+ if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return reply({},403)
+ if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('index.html'))}
+ if(req.url==='/market'&&req.method==='GET'){const price=await rates();return price?reply(price):reply({error:'Market rates unavailable'},503)}
+ if(req.url==='/market.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('market.js'))}
+ if(req.url==='/chain.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('chain.js'))}
+ if(req.url==='/favicon.ico')return res.end()
+ if(req.headers['content-type']!=='application/json')return reply({},415)
+ let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Error('Too large')}
+ const body=raw?JSON.parse(raw):undefined
+ if(req.url==='/login'){
+ const i=names.indexOf(body.email)
+ if(i<0||body.password!=='test1234')return reply({error:'Invalid demo credentials'},401)
+ if(body.email===names[2]&&remote&&process.env.TELO_TRIAL!=='1')throw Error('Enable sandbox trial user first');const s={id:i===2?randomUUID():ids[i],email:names[i]}
+ if(remote)s.token=(await upstream('/auth/v1/token?grant_type=password',null,body)).access_token
+ else if(i===2)await db.query('insert into auth.users values($1)',[s.id])
+ const info=await call(s,'/demo-account',{})
+ const session=randomUUID();sessions.set(session,s)
+ return reply({...info,session})
+ }
+ const id=req.headers.authorization?.slice(7),s=sessions.get(id)
+ if(!s)return reply({error:'Log in again'},401)
+ if(req.url==='/logout'){sessions.delete(id);if(remote)await upstream('/auth/v1/logout',s.token,{});return reply({})}
+ if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify)|wallet\/(send|pay|simulate))$/.test(req.url))return reply({},404)
+ return reply(await call(s,req.url.slice(4),body))
+ }catch(e){reply({error:e.message},400)}
+}).listen(4175,'127.0.0.1',async()=>{
+ console.log('Telo http://'+host,remote?'Sandbox':'Local PostgreSQL')
+ if(process.platform==='win32' && process.env.TELO_OPEN==='1'){
+   const {spawn}=await import('node:child_process')
+   spawn('explorer.exe',['http://'+host])
+ }
+})
+
+process.on('SIGINT',async()=>{await db?.close();process.exit()})
