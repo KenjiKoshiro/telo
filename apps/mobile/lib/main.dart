@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'features/home/home_screen.dart';
+
 void main() => runApp(const TeloApp());
 
 /// TELO app shell.
@@ -54,12 +56,14 @@ class _TeloShellState extends State<TeloShell> {
           ),
         ],
       ),
-      body: Center(
-        child: Text(
-          '${_tabs[_index].$2} — coming soon\nSimulation only · No real funds',
-          textAlign: TextAlign.center,
-        ),
-      ),
+      body: _index == 0
+          ? HomeScreen(onGoToTab: (i) => setState(() => _index = i))
+          : Center(
+              child: Text(
+                '${_tabs[_index].$2} — coming soon\nSimulation only · No real funds',
+                textAlign: TextAlign.center,
+              ),
+            ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
