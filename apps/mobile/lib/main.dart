@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const TeloApp());
+
+/// TELO app shell.
+///
+/// Screens are added one at a time to mirror the V14 prototype:
+/// Home, Wallet, Scan, Rates, Activity. Everything is simulated —
+/// no real funds, KYC, or settlement.
+class TeloApp extends StatelessWidget {
+  const TeloApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'TELO',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF07332F)),
+        useMaterial3: true,
+      ),
+      home: const TeloShell(),
+    );
+  }
+}
+
+class TeloShell extends StatefulWidget {
+  const TeloShell({super.key});
+
+  @override
+  State<TeloShell> createState() => _TeloShellState();
+}
+
+class _TeloShellState extends State<TeloShell> {
+  int _index = 0;
+
+  static const _tabs = <(IconData, String)>[
+    (Icons.home_outlined, 'Home'),
+    (Icons.account_balance_wallet_outlined, 'Wallet'),
+    (Icons.qr_code_scanner, 'Scan'),
+    (Icons.currency_exchange, 'Rates'),
+    (Icons.receipt_long_outlined, 'Activity'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('telo.'),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Chip(label: Text('Demo mode')),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Text(
+          '${_tabs[_index].$2} — coming soon\nSimulation only · No real funds',
+          textAlign: TextAlign.center,
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: [
+          for (final tab in _tabs)
+            NavigationDestination(icon: Icon(tab.$1), label: tab.$2),
+        ],
+      ),
+    );
+  }
+}
