@@ -5,15 +5,37 @@
     content="width=device-width, initial-scale=1"
   /><title>Telo. • V14 · Demo wallet</title>
   <link rel="stylesheet" href="css/styles.css">
-  <main>
+<style>
+#mini{cursor:pointer}#sessionBar #mini button{color:var(--accent)}
+.prefs section{padding:0 16px;margin:10px 0 20px}
+.prefs summary,.prefs .item,.prefs label,.pback{display:flex;align-items:center;gap:12px;background:none;font:600 15px system-ui;color:var(--fg);text-align:left;padding:15px 0;margin:0;cursor:pointer;list-style:none}
+.prefs summary::-webkit-details-marker{display:none}
+.prefs summary:after,.prefs .item:after{content:'›';margin-left:auto;color:var(--mut);font-size:21px}
+.prefs details[open]>summary:after{content:"⌄";font-size:16px}
+.prefs section>*+*{border-top:1px solid var(--stroke);border-radius:0}
+.prefs i{color:var(--accent);display:grid;place-items:center;background:var(--olive);width:34px;height:34px;border-radius:12px}
+.prefs svg{width:19px}.prefs label{justify-content:space-between;font-size:14px;padding:10px 0}
+.prefs select{width:auto;margin:0;padding:9px;background:var(--sub);color:var(--fg);font-size:14px}
+.prefs input{width:21px;height:21px;accent-color:var(--accent);margin:0}
+.prefs p{font-size:14px;line-height:1.6;margin:4px 0 16px}
+.prefs .person{background:linear-gradient(115deg,var(--lime),#edffad);display:flex;align-items:center;gap:14px;padding:22px;color:#161910;border-radius:24px}
+.person strong{font:700 21px system-ui}.person small{color:#303915;display:block}.person b{background:#191b15;color:var(--lime);border-radius:50%;padding:16px;font-size:20px}
+.prefs .exit{background:var(--surface);color:var(--fg);border:1px solid var(--stroke)}
+dialog::backdrop{background:#050604bf;backdrop-filter:blur(6px)}dialog button{margin-top:10px}main{--pad:20px;padding-inline:var(--pad)}nav{margin-inline:calc(-1 * var(--pad));border-radius:0}html{scroll-padding-bottom:110px}article,.row>*,.sources label,.tabs button,nav button{min-width:0}
+.pinpage article{text-align:center;padding:clamp(22px,8vh,84px) 4px 32px}.pinpage h2{font-size:26px;letter-spacing:-.8px}.pinpage p{line-height:1.55}.pinpage p b{color:var(--fg);font-size:19px}.pinpage button{margin-top:12px;min-height:52px}.pinpage input:focus{outline:2px solid var(--accent)}.pinpage [role=alert]{color:var(--accent)}.pinmark{display:grid;place-items:center;border-radius:24px;background:var(--lime);color:#151615;width:74px;height:74px;margin:0 auto 24px}
+.person strong{letter-spacing:-.5px}.prefs summary,.prefs .item{justify-content:flex-start}.prefs summary i,.prefs .item i{flex:none}dialog{max-height:90dvh;overflow:auto}
+@media(max-width:400px){main{--pad:14px}.coins{font-size:12px}.rate{gap:4px}.rate svg{width:15%}.gate .row b,.review b{overflow-wrap:anywhere}.prefs section{padding-inline:12px}}
+.shell{padding:0;height:100dvh;min-height:0;overflow:hidden;margin:0 auto;border-radius:0}.viewport{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--stroke) transparent;padding:18px var(--pad) 0;display:flex;flex-direction:column;scroll-padding:14px}.viewport>*{flex-shrink:0}.viewport article{flex:1 0 auto}nav{position:static;margin:0;flex:none;padding-top:8px}.prefs .row{margin-inline:0;padding-inline:0}.prefs details{min-width:0;overflow-wrap:anywhere}.prefs details label{flex-wrap:wrap}.prefs details select{max-width:100%}.prefs details .row>*{overflow-wrap:anywhere}.prefs summary{line-height:1.3}.prefs section{overflow:hidden}.pinpage{margin:0 auto;min-height:100dvh}html{scroll-padding:0}
+@media(min-width:565px){.shell,.pinpage{margin:12px auto;border-radius:30px}.shell{height:calc(100dvh - 24px)}.pinpage{min-height:calc(100dvh - 24px)}}
+</style><main class="shell"><div class="viewport">
     <header>
       <strong>Telo<span>.</span></strong
       ><b>Thailand · THB</b><small>Demo</small>
-    <button id="theme" onclick="toggleTheme()" aria-label="Switch theme"></button></header>
-    <div id="sessionBar" hidden><small id="status14"></small><button onclick="logout14()">Log out</button></div>
+    <button id="theme" onclick="toggleTheme();if(document.querySelector('#darkPref'))document.querySelector('#darkPref').checked=!document.documentElement.classList.contains('light')" aria-label="Switch theme"></button></header>
+    <div id="sessionBar" hidden><small id="status14"></small><details id="mini"><summary>Profile</summary><button onclick="logout14()">Log out</button></details></div>
     <article class="gate"></article>
     <footer>V14 · Simulation only · No real funds or transfers</footer>
-    <nav hidden></nav>
+    </div><nav hidden></nav>
   </main>
   <dialog aria-label="Top up Telo."></dialog>
   <script src="js/theme.js"></script>

@@ -805,7 +805,7 @@ nav{border-top:1px solid var(--stroke);padding-bottom:calc(12px + env(safe-area-
 nav .on,.summary svg{color:var(--accent)}nav .on:not(:nth-child(3)) i{background:var(--olive)!important}
 .hero{background:linear-gradient(115deg,#e1ff6d,#c6fb00 65%,#adce00);color:#11140a;box-shadow:none}
 .hero small,.coins b{color:#273206}.coins{border-color:#15151544}
-.hero .art{width:83%;right:0;top:0;pointer-events:none}
+.hero .art{max-width:246px;width:83%;right:0;top:0;pointer-events:none}
 .hero h1{font-size:clamp(29px,8.8vw,38px);overflow-wrap:anywhere}
 .hero.primary button{background:#151712;color:#dcff55}
 .quick{padding:2px 0;background:none;border:none;box-shadow:none}.quick button{font-size:12px}
