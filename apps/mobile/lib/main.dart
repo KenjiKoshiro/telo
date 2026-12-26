@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'features/home/home_screen.dart';
+import 'features/scan/scan_screen.dart';
 import 'features/wallet/wallet_screen.dart';
 
 void main() => runApp(const TeloApp());
@@ -61,6 +62,8 @@ class _TeloShellState extends State<TeloShell> {
           ? HomeScreen(onGoToTab: (i) => setState(() => _index = i))
           : _index == 1
               ? WalletScreen(onGoToTab: (i) => setState(() => _index = i))
+              : _index == 2
+                  ? const ScanScreen()
           : Center(
               child: Text(
                 '${_tabs[_index].$2} — coming soon\nSimulation only · No real funds',
