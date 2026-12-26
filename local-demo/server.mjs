@@ -1,3 +1,10 @@
+// Optional local, public identifiers only. Nothing under the project folder is auto-served.
+let local={}
+try{local=JSON.parse(read('privy.local.json','utf8'))}catch(e){if(e.code!=='ENOENT')throw Error('Check privy.local.json syntax')}
+const publicId=v=>/^[a-zA-Z0-9_-]{10,64}$/.test(v||'')?v:''
+const walletAddress=x=>/^0x[a-f0-9]{40}$/i.test(x)&&!/^0x0{40}$/i.test(x)?x.toLowerCase():''
+const settings={appId:publicId(process.env.PRIVY_APP_ID||local.appId),clientId:publicId(process.env.PRIVY_CLIENT_ID||local.clientId),
+ users:[walletAddress(process.env.TELO_JUSTIN_WALLET||local.justin),walletAddress(process.env.TELO_NINA_WALLET||local.nina)]}
 import {market} from './market.mjs'
 const rates=market()
 import {PGlite} from '@electric-sql/pglite'
@@ -31,7 +38,7 @@ async function call(s,path,data){
  if(remote)return upstream('/functions/v1/api'+path,s.token,data)
  return (await db.query('select v15($1,$2,$3,$4) as result',[s.id,s.email,path,JSON.stringify(data||{})])).rows[0].result
 }
-const host='127.0.0.1:4175'
+const host='127.0.0.1:4176'
 createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
@@ -40,9 +47,9 @@ createServer(async(req,res)=>{
  if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('index.html'))}
  if(req.url==='/market'&&req.method==='GET'){const price=await rates();return price?reply(price):reply({error:'Market rates unavailable'},503)}
  if(req.url==='/market.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('market.js'))}
- if(req.url==='/chain.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('chain.js'))}
- if(req.url==='/kleros.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('kleros.js'))}
- if(req.url==='/kleros-test.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('kleros-test.html'))}
+ if(req.url==='/settings.js'){res.setHeader('Content-Type','text/javascript');return res.end('window.teloSettings=Object.freeze('+JSON.stringify(settings)+');Object.freeze(teloSettings.users)')}
+ if(req.url==='/wallet-api.js'||req.url==='/embedded.js'){res.setHeader('Content-Type','text/javascript');return res.end(read(req.url.slice(1)))}
+ if(['/chain.js','/kleros.js','/protected.js'].includes(req.url)){res.setHeader('Content-Type','text/javascript');return res.end(read(req.url.slice(1)))}
  if(req.url==='/favicon.ico')return res.end()
  if(req.headers['content-type']!=='application/json')return reply({},415)
  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Error('Too large')}
@@ -63,7 +70,7 @@ createServer(async(req,res)=>{
  if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify)|wallet\/(send|pay|simulate))$/.test(req.url))return reply({},404)
  return reply(await call(s,req.url.slice(4),body))
  }catch(e){reply({error:e.message},400)}
-}).listen(4175,'127.0.0.1',async()=>{
+}).listen(4176,'127.0.0.1',async()=>{
  console.log('Telo http://'+host,remote?'Sandbox':'Local PostgreSQL')
  if(process.platform==='win32' && process.env.TELO_OPEN==='1'){
    const {spawn}=await import('node:child_process')

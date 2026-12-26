@@ -2,7 +2,7 @@
 alter table wallets add column external_demo numeric(20,2) not null default 350 check(external_demo>=0);
 alter table transactions add column demo_meta jsonb;
 insert into merchants(name,qr_reference,country,currency,is_verified) values
-('Mali Café','v15-0','TH','THB',true),('Bukit Bakery','v15-1','MY','MYR',true),('Bay Bistro','v15-2','SG','SGD',true);
+('Mali Café','v15-0','TH','THB',true),('Hanoi Bakery','v15-1','VN','VND',true),('Bay Bistro','v15-2','SG','SGD',true);
 create function public.v15(uid uuid, mail text, route text, b jsonb) returns jsonb language plpgsql set search_path=public as $$
 declare
  w wallets; r wallets; p profiles; peer profiles; shop merchants;
@@ -44,8 +44,8 @@ begin
     label:=peer.full_name; kind:='send';
    elsif route='/wallet/pay' then
     select * into shop from merchants where qr_reference=b->>'merchant_id' and is_verified;
-    rate:=case shop.currency when 'THB' then 35 when 'MYR' then 4.4 when 'SGD' then 1.3 end;
-    if rate is null or loc is null or loc<=0 or round(loc,2)<>loc or round(loc/rate,2)<>amt then raise exception 'Invalid merchant quote'; end if;
+    rate:=case shop.currency when 'THB' then 35 when 'VND' then 26000 when 'SGD' then 1.3 end;
+    if rate is null or loc is null or loc<=0 or round(loc,2)<>loc or (shop.currency='VND' and trunc(loc)<>loc) or round(loc/rate,2)<>amt then raise exception 'Invalid merchant quote'; end if;
     label:=shop.name; kind:='payment';
    else
     kind:=b->>'kind'; label:=b->>'label';

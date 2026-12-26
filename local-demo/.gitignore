@@ -1,2 +1,9 @@
 node_modules/
 demo-data/
+privy.local.json
+.env
+.env.*
+!.env.example
+embedded.js
+embedded.js.LEGAL.txt
+*.log

@@ -7,6 +7,27 @@ if errorlevel 1 (
  exit /b 1
 )
 if not exist "node_modules\@electric-sql\pglite\package.json" call npm ci --ignore-scripts
+if errorlevel 1 goto :fail
+if not exist "embedded.js" (
+ pushd sdk
+ call npm ci
+ if errorlevel 1 (
+  popd
+  goto :fail
+ )
+ node build.mjs
+ if errorlevel 1 (
+  popd
+  goto :fail
+ )
+ popd
+)
 set TELO_OPEN=1
 node server.mjs
 pause
+
+exit /b 0
+:fail
+echo Dependency or SDK build failed. Check the error above.
+pause
+exit /b 1

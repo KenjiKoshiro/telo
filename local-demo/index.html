@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>Telo V16</title><style>
+  /><title>Telo V18</title><style>
 #net .pass .market .coins{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px;gap:0}
 #net .market .coins button{min-width:0;padding:5px 2px;margin:0;font-size:13px}
 #net .market .equiv{font-weight:650;letter-spacing:-.25px;font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}
@@ -11,7 +11,7 @@
 #net #gasNet{font-size:11px}#net .market{position:relative}#net .hero .art{pointer-events:none}
 #net .pass{container-type:inline-size}#net .pass.largeSum .art{display:none}#net .pass.largeSum h1{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;font-size:16px;letter-spacing:-.5px;line-height:1.1;margin:9px 0}#net .pass.largeSum h1 .unit{font-size:12px}#net .pass h1 .unit{font-size:16px;letter-spacing:0}
 #net #amountNet{font-size:clamp(26px,8.8vw,39px);overflow-wrap:anywhere}
-</style><script src="/market.js"></script><script src="/chain.js"></script><style>#net{overflow-wrap:anywhere}#net>h2:empty{display:none}#net #gasNet{font-size:12px}#net #amountNet{max-width:80%}#net .quick button{margin:0}#net .quick{margin-top:14px}#net #statusNet{margin:0;font-size:13px}#net .short{margin:4px 0;font-size:12px}#net .address{font:13px/1.6 monospace;word-break:break-all;user-select:all}#net .deposit svg{display:block;margin:12px auto;width:min(100%,208px);height:auto}#net .historyRow{padding:14px 0;border-bottom:1px solid var(--stroke)}#net .historyRow a{display:block;margin-top:6px}#net .historyRow b{color:var(--accent)}#net .historyRow .debit{color:#ff8585}.light #net .historyRow .debit{color:#ae242e}#net .historyRow .credit{color:#64dca3}.light #net .historyRow .credit{color:#087246}#net #amountNet{font-variant-numeric:tabular-nums}#net .hero small{display:block}#net .hero{margin-bottom:12px}#net .hero .art{opacity:.75}#net .netState{padding:12px 16px}#net details summary{cursor:pointer;font-weight:600}#net .netState button{padding:10px}#net #txNet:empty{display:none}#net section{margin-bottom:14px}#net #statusNet{font-weight:600;color:var(--fg)}#net #estimateNet{font-variant-numeric:tabular-nums}#net a{color:var(--accent);font-size:13px}#net p{line-height:1.5}#net button:disabled{opacity:.58}#net [hidden]{display:none!important}#net #amountNet{font-size:clamp(24px,8vw,36px)}#net button{margin:7px 0}</style>
+</style><script src="/market.js"></script><script src="/settings.js"></script><script src="/kleros.js"></script><script src="/wallet-api.js"></script><script src="/protected.js"></script><script defer src="/embedded.js"></script><script src="/chain.js"></script><style>#net{overflow-wrap:anywhere}#net>h2:empty{display:none}#net #gasNet{font-size:12px}#net #amountNet{max-width:80%}#net .quick button{margin:0}#net .quick{margin-top:14px}#net #statusNet{margin:0;font-size:13px}#net .short{margin:4px 0;font-size:12px}#net .address{font:13px/1.6 monospace;word-break:break-all;user-select:all}#net .deposit svg{display:block;margin:12px auto;width:min(100%,208px);height:auto}#net .historyRow{padding:14px 0;border-bottom:1px solid var(--stroke)}#net .historyRow a{display:block;margin-top:6px}#net .historyRow b{color:var(--accent)}#net .historyRow .debit{color:#ff8585}.light #net .historyRow .debit{color:#ae242e}#net .historyRow .credit{color:#64dca3}.light #net .historyRow .credit{color:#087246}#net #amountNet{font-variant-numeric:tabular-nums}#net .hero small{display:block}#net .hero{margin-bottom:12px}#net .hero .art{opacity:.75}#net .netState{padding:12px 16px}#net details summary{cursor:pointer;font-weight:600}#net .netState button{padding:10px}#net #txNet:empty{display:none}#net section{margin-bottom:14px}#net #statusNet{font-weight:600;color:var(--fg)}#net #estimateNet{font-variant-numeric:tabular-nums}#net a{color:var(--accent);font-size:13px}#net p{line-height:1.5}#net button:disabled{opacity:.58}#net [hidden]{display:none!important}#net #amountNet{font-size:clamp(24px,8vw,36px)}#net button{margin:7px 0}</style>
   <style>
     * {
       box-sizing: border-box;
@@ -924,38 +924,56 @@ footer{font-size:12px}
 .debit .summary span:last-of-type b,.ticket.paid .money.outflow{color:var(--debit)}
 .ticket.paid .money.inflow{color:var(--in)}
 .internal .summary i{font-size:0}.internal .summary i:before{content:"⇄";font-size:18px}
-</style><style id="database-ui-only">
-article.db-ui .hero.pass{padding:22px 20px}
-article.db-ui .hero.pass .art{opacity:.72;pointer-events:none}
-article.db-ui .hero.pass h1{position:relative;max-width:100%;font-size:clamp(29px,8.8vw,43px);overflow-wrap:anywhere}
-article.db-ui .db-equivalent{position:relative;color:#172310;font-size:17px;font-weight:750;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-article.db-ui .db-estimate{font-size:12px;font-weight:550;margin-top:4px}
-article.db-ui .db-coins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:0;background:#263e0017;padding:4px;border-radius:24px;margin:14px 0 0}
-article.db-ui .db-coins button{min-height:44px;font-size:14px;line-height:1.2;min-width:0;font-weight:700;margin:0;padding:7px}
-article.db-ui .db-coins button[aria-pressed="true"]{background:#192112;color:#edffbb}
-article.db-ui .db-rate{width:100%;display:flex;gap:12px;min-height:76px;align-items:center;justify-content:space-between;text-align:left;padding:14px 15px;margin:0 0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--stroke);color:var(--fg)}
-article.db-ui .db-rate-title{flex:1;min-width:0;font-size:14px;line-height:1.4}
-article.db-ui .db-rate-title small{font-size:12px;margin:4px 0 0;color:var(--mut)}
-article.db-ui .db-rate-value{flex:none;color:var(--accent);font-size:14px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
-article.db-ui .db-rate-value span{display:inline-block;margin-left:3px;font-size:18px}
-article.db-ui .db-rate-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
-article.db-ui .db-rate-tabs button{min-height:44px}
-article.db-ui .db-travel h1{margin:10px 0 3px;overflow-wrap:anywhere}
-article.db-ui .db-travel small:last-child{display:block;margin-top:9px}
-article.db-ui .quick button{min-height:64px}
-article.db-ui .routes button,article.db-ui form button,article.db-ui .pback,article.db-ui .prefs summary,article.db-ui .prefs .item{min-height:44px}
-article.db-ui input:not([type="checkbox"]):not([type="radio"]),article.db-ui select{font-size:16px}
-article.db-ui .review .row{align-items:flex-start}
-article.db-ui .review .row b{text-align:right;overflow-wrap:anywhere}
-@media(max-width:365px){article.db-ui .db-rate{gap:8px;padding:13px 12px}article.db-ui .db-rate-value{font-size:12px}article.db-ui .db-rate-title{font-size:13px}article.db-ui .db-equivalent{font-size:15px}}
-</style><main class="shell"><div class="viewport">
+</style><style id="v175-ui">article.telo-ui .hero.pass{padding:22px 20px}
+article.telo-ui .hero.pass .art{opacity:.72;pointer-events:none}
+article.telo-ui .hero.pass h1{position:relative;max-width:100%;font-size:clamp(29px,8.8vw,43px);overflow-wrap:anywhere}
+article.telo-ui .db-equivalent{position:relative;color:#172310;font-size:17px;font-weight:750;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+article.telo-ui .db-estimate{font-size:12px;font-weight:550;margin-top:4px}
+article.telo-ui .db-coins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:0;background:#263e0017;padding:4px;border-radius:24px;margin:14px 0 0}
+article.telo-ui .db-coins button{min-height:44px;font-size:14px;line-height:1.2;min-width:0;font-weight:700;margin:0;padding:7px}
+article.telo-ui .db-coins button[aria-pressed="true"]{background:#192112;color:#edffbb}
+article.telo-ui .db-rate{width:100%;display:flex;gap:12px;min-height:76px;align-items:center;justify-content:space-between;text-align:left;padding:14px 15px;margin:0 0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--stroke);color:var(--fg)}
+article.telo-ui .db-rate-title{flex:1;min-width:0;font-size:14px;line-height:1.4}
+article.telo-ui .db-rate-title small{font-size:12px;margin:4px 0 0;color:var(--mut)}
+article.telo-ui .db-rate-value{max-width:61%;text-align:right;overflow-wrap:anywhere;flex:0 1 auto;color:var(--accent);font-size:14px;font-weight:750;white-space:normal;font-variant-numeric:tabular-nums}
+article.telo-ui .db-rate-value span{display:inline-block;margin-left:3px;font-size:18px}
+article.telo-ui .db-rate-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+article.telo-ui .db-rate-tabs button{min-height:44px}
+article.telo-ui .db-travel h1{margin:10px 0 3px;overflow-wrap:anywhere}
+article.telo-ui .db-travel small:last-child{display:block;margin-top:9px}
+article.telo-ui .quick button{min-height:64px}
+article.telo-ui .routes button,article.telo-ui form button,article.telo-ui .pback,article.telo-ui .prefs summary,article.telo-ui .prefs .item{min-height:44px}
+article.telo-ui input:not([type="checkbox"]):not([type="radio"]),article.telo-ui select{font-size:16px}
+article.telo-ui .review .row{align-items:flex-start}
+article.telo-ui .review .row b{text-align:right;overflow-wrap:anywhere}
+@media(max-width:365px){article.telo-ui .db-rate{gap:8px;padding:13px 12px}article.telo-ui .db-rate-value{font-size:12px}article.telo-ui .db-rate-title{font-size:13px}article.telo-ui .db-equivalent{font-size:15px}}
+article.telo-ui #net .pass .market .coins{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+article.telo-ui #net .market .coins button{min-height:44px;font-size:14px;padding:7px}
+article.telo-ui #net .market .equiv{font-size:17px;color:#172310;font-weight:750;max-width:100%;overflow-wrap:anywhere}
+article.telo-ui #net .pass small.asof{max-width:100%;overflow-wrap:anywhere}
+article.telo-ui #net #liveRateCard{margin:12px 0}
+article.telo-ui .hero.primary .db-coins button[aria-pressed=false]{background:transparent;color:#243004}
+article.telo-ui .hero.primary .db-coins button[aria-pressed=true]{background:#192112;color:#edffbb}
+article.telo-ui .db-travel h1{font-size:clamp(26px,8vw,43px);max-width:100%}
+@media(max-width:365px){article.telo-ui #net .market .equiv{font-size:15px}}</style><script>// Keep Telo's original styles on its own app screens; Privy renders a separate portal.
+(()=>{
+ const own=':where(main.shell,main.pinpage,body > dialog,main.shell *,main.pinpage *,body > dialog *)';
+ function split(s){let parts=[],start=0,depth=0,quote=null,escaped=false;for(let i=0;i<s.length;i++){const c=s[i];if(escaped){escaped=false;continue}if(c==='\\'){escaped=true;continue}if(quote){if(c===quote)quote=null;continue}if(c==='"'||c==="'"){quote=c;continue}if(c==='('||c==='[')depth++;if(c===')'||c===']')depth--;if(c===','&&depth===0){parts.push(s.slice(start,i).trim());start=i+1}}parts.push(s.slice(start).trim());return parts}
+ function one(s){if(/^(?:html|body|:root)(?:\.[\w-]+)?$/.test(s))return s;
+  const match=s.match(/(::[\w-]+|:(?:before|after|first-line|first-letter))(?=$|\()/);
+  return match?s.slice(0,match.index)+own+s.slice(match.index):s+own;
+ }
+ function visit(r){if(r instanceof CSSStyleRule)r.selectorText=split(r.selectorText).map(one).join(', ');else if(r instanceof CSSMediaRule||r instanceof CSSSupportsRule)Array.from(r.cssRules).forEach(visit)}
+ Array.from(document.querySelectorAll('style')).forEach(s=>Array.from(s.sheet.cssRules).forEach(visit))
+})();
+</script><main class="shell"><div class="viewport">
     <header>
       <strong>Telo<span>.</span></strong
       ><b>Thailand · THB</b><small>Demo</small>
     </header>
     <div id="sessionBar" hidden><small id="status14"></small><details id="mini"><summary>Profile</summary><button onclick="logout14()">Log out</button></details></div>
     <article class="gate"></article>
-    <footer>Telo V16 · No real money</footer>
+    <footer>Telo V18 · No real money</footer>
     </div><nav hidden></nav>
   </main>
   <dialog aria-label="Top up Telo."></dialog>
@@ -993,7 +1011,7 @@ toggleTheme(mode==='light')
     const demoCountryNames = ["Thailand", "Singapore", "Vietnam"];
     function demoCurrencyAmount(i, amount) {
       const [code, symbol, rate] = demoCurrencies[i];
-      return symbol + fmt(amount * rate);
+      return symbol + (code==="VND"?Math.round(amount*rate).toLocaleString("en-US"):fmt(amount*rate));
     }
     function demoCurrencyButtons(view) {
       return '<div class="coins db-coins" role="group" aria-label="Display currency">' + demoCurrencies.map(([code], i) =>
@@ -1021,7 +1039,7 @@ let replaying=true,events=[];
           ? money(x)
           : k === 3
             ? "USD " + fmt(x / 100)
-            : fx[n][1] + fmt(x / 100);
+            : fx[n][1] + (fx[n][0]==="VND"?Math.round(x/100).toLocaleString("en-US"):fmt(x / 100));
       const rows = [
         ["Wallet credit", money(credit)],
         ["Telo. fee · 1%", display(fee)],
@@ -1131,7 +1149,7 @@ for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
         record(
           1,
           name,
-          "−" + fx[c][1] + fmt(v),
+          "−" + fx[c][1] + (fx[c][0]==="VND"?Math.round(v).toLocaleString("en-US"):fmt(v)),
           fmt(v / fx[c][2]) + " USDC",
           when,
         );
@@ -1305,7 +1323,7 @@ for (const [stamp, name, v, c] of person14===1?ninaSamples:samples) {
       a.innerHTML='<h2>Database demo only</h2><section><b>Arbitrum Sepolia · Test USDC</b><p>Merchant scans, local transfers, card and QR top-ups and Coinbase are simulations. No payment partner is connected. These actions cannot use testnet funds.</p><button onclick="receiveDemo()">Receive test USDC</button></section>'+modeButton()+'<button class=secondary onclick="home()">Stay on testnet</button>'
     }
     function select(n) { closeTestnet();
-      a.classList.toggle("db-ui", !onChain);
+      a.classList.add("telo-ui");
       document.querySelector('footer').textContent=onChain?'Arbitrum Sepolia · Test tokens only':'Database demo · Simulated funds'
       document.querySelector('.viewport').scrollTop=0;
       Array.from(nav.children).forEach(
@@ -1363,7 +1381,7 @@ function accountView(){
  <h2>Wallet mode</h2><section><p>${onChain?"Arbitrum Sepolia · Test USDC":"Database demo · Simulated funds"}</p>${modeButton()}</section><h2>Account</h2><section>
  ${group('Personal information',8,line('Name',name)+line('Email',email)+line('Born',dob)+line('Nationality',country)+'<p>Sample identity · Passport and selfie approved</p>')}
  ${group('Security',0,`<button onclick="askPin('change')">Change demo PIN</button><button class=secondary onclick="askPin('reset')">Reset demo PIN</button>`+check('bio','Biometric login')+`<button onclick="prefs.reset=true;this.textContent='Demo password reset ✓';this.disabled=true" ${prefs.reset?'disabled':''}>${prefs.reset?'Demo password reset ✓':'Simulate password reset'}</button><p>Demo controls only. Device security stays unchanged.</p>`)}
- ${group('Wallets & payment methods',5,onChain?'<p>MetaMask · Arbitrum Sepolia only. Cards and Coinbase are available in database demo mode.</p><button onclick="wallet()">View wallet</button>':line('Telo. wallet','Primary')+line('Coinbase','Demo link')+'<p>'+cards.join(' · ')+'</p><button onclick="wallet()">View wallets</button><p>Sample cards only</p>')}
+ ${group('Wallets & payment methods',5,onChain?'<p>Privy · Arbitrum Sepolia only. Cards and Coinbase are available in database demo mode.</p><button onclick="wallet()">View wallet</button>':line('Telo. wallet','Primary')+line('Coinbase','Demo link')+'<p>'+cards.join(' · ')+'</p><button onclick="wallet()">View wallets</button><p>Sample cards only</p>')}
  </section><h2>Preferences</h2><section><label class=night>Dark mode<input role=switch type=checkbox id=darkPref ${document.documentElement.classList.contains('light')?'':'checked'} onchange="toggleTheme(!this.checked)"></label>
  <button class=item aria-label="Travel rates" onclick="rates()">${icon(6)}Travel rates</button>
  ${group('Currency & language',4,`<label>Preferred currency${onChain?'<select onchange="marketView.choose(this.value)">'+marketView.options()+'</select>':`<select onchange="preferred=+this.value">${demoCurrencies.map(([c,,,name],i)=>'<option value="'+i+'" '+(i===preferred?'selected':'')+'>'+demoCountryNames[i]+' · '+c+'</option>').join('')}</select>`} </label><p>Select the estimate shown on Home and in Travel rates.</p><label>Language<select onchange="prefs.language=this.value">${['English','ไทย','Bahasa Melayu'].map(l=>'<option '+(l===prefs.language?'selected':'')+'>'+l+'</option>').join('')}</select></label><p>Demo preference only. Screens remain in English.</p>`)}
@@ -1434,7 +1452,7 @@ function accountView(){
       sheet.close();
       startFlow(3 + j, j === 1 ? 0 : 3);
     }
-    function rates(n = preferred, origin = "accountView") { if(onChain)return marketView.guide();
+    function rates(n = preferred, origin = "accountView") { if(onChain)return marketView.guide(origin);
       preferred = n;
       select(origin === "home" ? 0 : origin === "wallet" ? 1 : 4);
       const [code,,,name] = demoCurrencies[n];
@@ -1620,7 +1638,7 @@ function accountView(){
         costs =
           k >= 3 ? topupLines(k, base, n, cents) : [["Telo. fee", "0.00 USDC"]];
       if (!base) return "Enter an amount worth at least 0.01 USDC.";
-      const formatLocal = v=>fmt(v);
+      const formatLocal = v=>code==="VND"?Math.round(v).toLocaleString("en-US"):fmt(v);
       const fiat = s + formatLocal(cents / 100),
         rate = "1 USDC = " + s + formatLocal(r);
       box.innerHTML +=
@@ -1751,11 +1769,11 @@ function change14(i){person14=Number(i);passport14=selfie14=false}
 function display14(html){
  const login=!signed14 && html.includes('demoLogin') || (!signed14 && html.includes('Create demo account'))
  document.querySelector('#branchStyle').disabled=login
- document.querySelector('footer').textContent=login?'V16 · Simulation only · No real funds or transfers':'Telo V16 · No real money'
+ document.querySelector('footer').textContent=login?'V17.5 · Simulation only · No real funds or transfers':'Telo V18 · No real money'
 
  document.querySelector('.viewport').scrollTop=0;stage14.innerHTML=html
  bar14.hidden=!signed14||verified14;document.querySelector("#mini").open=false
- document.querySelector('header b').textContent=verified14?'Hi, '+profile14()[0].split(' ')[0]:login?'V16':'Travel wallet'
+ document.querySelector('header b').textContent=verified14?'Hi, '+profile14()[0].split(' ')[0]:login?'V17.5':'Travel wallet'
  status14.textContent=signed14?profile14()[0]+' · '+(verified14?'Verified demo':pending14?'Review pending':'Wallet locked'):''
 }
 function btn14(text,action,style=''){return '<button class="'+style+'" onclick="'+action+'">'+text+'</button>'}
@@ -1907,7 +1925,7 @@ function open14(){display14('');stage14.classList.remove('gate')
  walletScript.textContent=document.getElementById('wallet14').textContent
  document.body.appendChild(walletScript)
 }
-async function logout14(){closeTestnet();demoCode="";try{await api("/logout",{})}catch{} token="";
+async function logout14(){closeTestnet();try{await teloPrivy.logout()}catch{alert('Privy sign-out failed. Retry before switching accounts.');return}demoCode="";try{await api("/logout",{})}catch{} token="";
  pending14=signed14=verified14=passport14=selfie14=reset14=false;person14=0
  document.querySelector('nav').hidden=true
  display14('');location.reload()

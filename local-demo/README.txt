@@ -1,55 +1,24 @@
-Telo V16 · CoinGecko market estimates | separate local copy | database demo and Arbitrum Sepolia
-Extract the whole ZIP, e.g. to C:\Telo. Install Node.js 24 LTS. Double-click C:\Telo\telo-v16\Start-Telo.cmd
-or from that folder run node server.mjs. Keep the terminal open. Ctrl+C stops it.
-Open http://127.0.0.1:4175/ in Brave and Chrome on that PC. Do not open index.html directly.
-Uses port 4175 and its own demo-data. Do not copy over the V15 folder.
-PGlite bundled. If missing, npm ci --ignore-scripts restores it.
+TELO V18 — TESTNET DEMO (Beyond404)
+V18: V17.5 UI, three currencies (THB / SGD / VND), live CoinGecko rates and Privy embedded wallet retained; Kleros Protected Pay integrated from teammate's devnet scaffold. Fake database demo remains separate. No real money.
+1. For the portable ZIP, extract to a new folder, enter telo-v18. For the GitHub checkout, enter local-demo. Install Node.js 24 or compatible Node with PGlite support.
+2. Run Start-Telo.cmd (or follow the SDK build instructions below).
+3. Open http://127.0.0.1:4176/ in each browser. Only one release can listen on this origin at a time. Stop any older Telo server first.
+4. Telo demo users: justin@example.test and nina@example.test, password test1234, PIN 121212. These do not authenticate Privy.
+5. Copy privy.local.example.json to privy.local.json and configure your authorized public Privy App ID and the two verified test wallet addresses locally; the public repository does not include team configuration. Same development app and allowed origin as V17. Sign in using the matching Privy development credentials; only the account holder may authorize transfers. No app secret, real credentials, private keys or OTPs are included.
+6. Wallet: actual Arbitrum Sepolia test USDC (chain 421614) and test ETH for gas. Send > review > PIN > Privy confirmation. Existing testnet tokens have no cash value. The application retains the user-approved gas cap and requires fresh review only if it cannot cover current requirements.
+7. Home / Wallet / Profile > Travel rates: live USDC reference prices from CoinGecko, with freshness timestamp. No actual fiat conversion. VND displayed in whole dong. Testnet mode supports peer test USDC transfers and optional Kleros Protected Pay.
+8. Database mode: simulated PromptPay, PayNow and VietQR, top-ups, and local wallet transfers. Fixed illustrative rates, 1% top-up fee only, subject to simulation. No bank/payment partner connected.
+9. V17.5 backup remains unchanged. Protected Pay is integrated into Wallet/Home/Send; the separate MetaMask escrow test page is removed.
+10. Protected Pay: buyer reviews payment and deadline, enters PIN, confirms exact USDC allowance in Privy, then reviews/funds the escrow with a second PIN and confirmation. Share receipt-derived escrow ID with provider, who can enter it under Existing protected payments. Provider refunds, buyer releases, or either proposes a settlement; both can fund live-quoted arbitration fees when contract allows. Test tokens only. Deadline expiry permits a release to the provider if no dispute/settlement started.
+11. This uses the Kleros EscrowUniversal Arbitrum Sepolia devnet deployment, court 1 (1 juror), not Commerce Court. Contract bytecode fingerprint pinned from https://github.com/kleros/escrow-v2/tree/dev/contracts/deployments/arbitrumSepoliaDevnet. Every testnet write is simulated with eth_call before signing and requires user confirmation. Blank terms uses fixed demo-only data URI; real court-readable terms need an agreed IPFS metadata URI. No IPFS upload is done by this app. Fees are test ETH, separate from Telo fees. Live devnet escrow #111 was funded and resolved using the two test accounts; verify your own transactions. Never use real money.
+SDK source: sdk/bridge.jsx. Start-Telo.cmd builds embedded.js when missing. On other platforms, run npm ci in local-demo, then cd sdk; npm ci; node build.mjs; cd ..; node server.mjs. The pre-built runtime is included only in the portable release ZIP.
 
-TESTNET ONLY | public transactions with valueless test tokens
-1. Brave: log in as justin@example.test. Chrome: nina@example.test. Both use test1234.
-   Enable MetaMask in each browser, including in Brave if its built-in wallet takes priority.
-2. Home and Wallet use Arbitrum Sepolia by default. An existing permission is checked with eth_accounts.
-   Otherwise choose Connect MetaMask. Only you can grant access. Switch to Arbitrum Sepolia when prompted.
-   Justin 0x0Ba442E21c74Ca2B6C76D77531bcB921C1dE757f
-   Nina   0x4c1be75A968ff3ee61ba954838d1BC03717A27bd
-   Network: Arbitrum Sepolia, 421614, test ETH for gas.
-   Circle test USDC: 0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d (6 decimals).
-3. Home > Send > enter test USDC > Review test transfer > Continue with PIN (121212).
-   MetaMask is the final authority. Check the other account, token, network, gas and amount.
-   Only you can sign. Do not enter any seed phrase in Telo.
-4. Activity > Refresh balances & history in both browsers. History covers the most recent
-   2,000 blocks plus a known previous receipt and up to six locally tracked hashes, up to 100 rows.
-   Logs can be limited. Local rejections have no hash. Check Sepolia Arbiscan before retrying.
-   Receive displays the network-specific public address QR. No deposit is fabricated.
-   Wallet > Disconnect from Telo disconnects locally. Manage site permissions in MetaMask.
-5. Switch to database demo on Home, Wallet or Profile for simulated partner flows.
-   Return to testnet wallet from Profile. No conversion or transfer exists between modes.
 
 MARKET REFERENCES
-Home and Wallet multiply your connected test USDC balance by CoinGecko's market price
-of USDC. Testnet tokens have no cash value. No exchange, conversion or payout is available.
-Choose THB, SGD or VND. VND estimates display two decimals; simulated VND payment input requires whole dong. Profile > Travel rates shows all three.
-The timestamp is CoinGecko's last update in local time. The local server shares a two-minute
-cache across users. A failed refresh or a price over ten minutes old marks the estimate stale.
-After one hour it is hidden. No fixed rates replace missing CoinGecko data in testnet mode.
-Shared IP limits may apply. Optional: set COINGECKO_DEMO_API_KEY in your environment before
-starting Node. Never put your key in a file or share it with the project. Wallet addresses
-and balances are not sent to CoinGecko. Database mode retains its own fictional rates.
-New port 4175 is a separate browser origin. Grant MetaMask access if prompted.
-No signing is necessary to display balances or rates.
+CoinGecko prices are display-only. Shared two-minute cache; failed refresh or prices over ten minutes old marked stale, hidden after an hour. Optional COINGECKO_DEMO_API_KEY environment variable is server-only. Never put your key in the frontend or shared files. Wallet addresses and balances are not sent to CoinGecko. Database mode keeps fictional rates.
 
-DATABASE DEMO | based on KenjiKoshiro/telo 78c491375e382bd6d99020027539a6fa6803cc47
-Use two separate tabs on this computer. Log in as justin@example.test and nina@example.test with test1234 and demo PIN 121212.
-Home > Send > Send to Telo. account > enter amount > Review transfer > Confirm transfer > PIN.
-Home, Wallet and Activity update every two seconds in the active tab. Demo database is local to this computer.
-Sign up uses a separate fictional traveler. No actual identity checks. Demo PIN is a UI gate, not server security.
-Database records persist in demo-data. Stop the app and rename that folder to start fresh.
-History includes sample rows. Database USDC, local bank routes, Coinbase, top-ups, KYC and settlement are simulations.
-Only Telo-to-Telo updates both user accounts. Other payment routes simulate counterparties. No push delivery. MetaMask operates only in testnet mode.
-
-Default mode uses Node session tokens, embedded PostgreSQL (PGlite) and the repo migrations with a local auth.users stub.
-The v15 SQL function handles writes, including notification outbox events. No dispatcher runs.
-The database demo works offline. MetaMask requires internet. Do not expose this demo on a network.
+DATABASE DEMO
+Local PGlite stores demo-data only, not actual testnet balances. Demo PIN and KYC are UI simulations, not production security. No real payouts or partner integration. The v15 SQL function handles writes and notification outbox events; no dispatcher runs. Do not expose localhost demo to a network.
 
 Optional isolated Supabase sandbox only (untested). Never point at a shared project.
 1. In a NEW disposable Supabase project apply the three supabase/migrations SQL files in filename order via SQL editor.
