@@ -49,12 +49,16 @@ async function call(s,path,data){
 const HOST=process.env.HOST||'127.0.0.1',PORT=Number(process.env.PORT||4176)
 if(!Number.isInteger(PORT)||PORT<1||PORT>65535)throw Error('Invalid PORT configuration')
 const host=HOST+':'+PORT
+let publicOrigin=null
+if(process.env.TELO_PUBLIC_ORIGIN!==undefined){try{publicOrigin=new URL(process.env.TELO_PUBLIC_ORIGIN)}catch{throw Error('Invalid TELO_PUBLIC_ORIGIN')}
+if(publicOrigin.protocol!=='https:'||publicOrigin.username||publicOrigin.password||publicOrigin.pathname!=='/'||publicOrigin.search||publicOrigin.hash||publicOrigin.hostname.includes('*'))throw Error('Invalid TELO_PUBLIC_ORIGIN')}
+const allowedHost=publicOrigin?publicOrigin.host:host,allowedOrigin=publicOrigin?publicOrigin.origin:'http://'+host
 createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
  try{
  if(req.url==='/health'){if(req.method!=='GET')return reply({},405);return reply({status:'ok'})}
- if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return reply({},403)
+ if(req.headers.host!==allowedHost||req.headers.origin&&req.headers.origin!==allowedOrigin)return reply({},403)
  if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('index.html'))}
  if(req.url==='/market'&&req.method==='GET'){const price=await rates();return price?reply(price):reply({error:'Market rates unavailable'},503)}
  if(req.url==='/market.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('market.js'))}
