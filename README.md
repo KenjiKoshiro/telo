@@ -39,6 +39,10 @@ Deployment pending.
 - `supabase/` — migrations and Edge Functions
 - `docs/` — setup, backend, and blockchain proof
 
+## Getting Started
+
+See [docs/setup.md](docs/setup.md).
+
 ## Limitations
 
 Development-stage testnet app. Test tokens have no monetary value. Local fiat settlement is simulated; real payments require a licensed partner.
