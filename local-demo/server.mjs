@@ -53,7 +53,7 @@ let publicOrigin=null
 if(process.env.TELO_PUBLIC_ORIGIN!==undefined){try{publicOrigin=new URL(process.env.TELO_PUBLIC_ORIGIN)}catch{throw Error('Invalid TELO_PUBLIC_ORIGIN')}
 if(publicOrigin.protocol!=='https:'||publicOrigin.username||publicOrigin.password||publicOrigin.pathname!=='/'||publicOrigin.search||publicOrigin.hash||publicOrigin.hostname.includes('*'))throw Error('Invalid TELO_PUBLIC_ORIGIN')}
 const allowedHost=publicOrigin?publicOrigin.host:host,allowedOrigin=publicOrigin?publicOrigin.origin:'http://'+host
-createServer(async(req,res)=>{
+const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
  try{
@@ -95,4 +95,7 @@ createServer(async(req,res)=>{
  }
 })
 
-process.on('SIGINT',async()=>{await db?.close();process.exit()})
+let shuttingDown=false
+async function shutdown(signal){if(shuttingDown)return;shuttingDown=true;console.log('Received '+signal+'; shutting down');const timeout=setTimeout(()=>{console.error('Graceful shutdown timed out');process.exit(1)},8000);try{await new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()));await db?.close();clearTimeout(timeout);console.log('Shutdown complete');process.exit(0)}catch(e){clearTimeout(timeout);console.error('Shutdown failed',e.message);process.exit(1)}}
+process.on('SIGINT',()=>shutdown('SIGINT'))
+process.on('SIGTERM',()=>shutdown('SIGTERM'))
