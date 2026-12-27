@@ -1,78 +1,48 @@
-# TELO
+# Telo.
 
-**Spend instantly. Book confidently.**
+Pay like a local. Travel with USDC.
 
-TELO is a Thailand-first USDC travel wallet concept for foreign visitors who
-don't have a local bank account. Tourists scan existing Thai QR codes and pay
-from a USDC balance, while licensed partners (planned) convert and settle
-local fiat so merchants receive THB, not crypto. No cash, no exchange
-counter, no unnecessary leftover currency.
+Thailand-first USDC travel wallet for visitors without a local bank account. Scan existing national QR codes, see clear costs, and protect prepaid bookings with escrow.
 
-> **Status: hackathon prototype — simulation only.**
-> Everything in this repo is simulated/testnet. No real funds, no real
-> KYC, no real settlement. Real payments require licensed digital-asset and
-> e-money partners and regulatory approval, which are not yet in place.
+## Live Demo
 
-## Features (prototype)
+Deployment pending.
 
-- **Wallet** — USDC balance with demo THB conversion, top-up, send/receive,
-  activity history, exchange-rate view
-- **Scan & Pay** — instant QR payment flow for everyday purchases
-- **Login & KYC gate** — simulated sign-in, sign-up, password reset, and a
-  simulated identity-verification flow that unlocks the wallet
-- **Smart Scan** *(planned)* — rule-based check before paying: intent
-  buttons, recipient/category mismatch warnings, clear cost explanation.
-  Rules check, human decides — the app never blocks a payment or accuses a
-  recipient.
-- **Protected Pay** *(planned)* — optional Kleros escrow for advance
-  bookings (tours, hotels): funds are locked in escrow instead of handed
-  over, released on delivery, refunded if the provider cancels, and
-  disputes go to the Kleros court. Protected Pay is not insurance and
-  refunds are not guaranteed.
+## Current Features
 
-## Fee model (demo assumptions)
+- Privy embedded wallet (no MetaMask needed)
+- Arbitrum Sepolia testnet mode with test USDC
+- THB / SGD / VND estimates with live CoinGecko reference rates
+- Simulated PromptPay / PayNow / VietQR demo flows
+- Supabase backend with FCM push notification wiring
+- Kleros Protected Pay escrow (under development)
+- Flutter mobile app in `apps/mobile`
 
-- 1% fee on top-ups only; no TELO fee on purchases, transfers, or
-  scan-to-pay
-- A modeled $0.30 network fee on crypto top-ups under 200 USDC, waived at
-  200 USDC and above
-- USDC only for now; Thailand first
+## Implementation Status
 
-These are proposed/demo assumptions, not verified production costs.
+| Feature | Status |
+|---|---|
+| Privy embedded wallet | Implemented |
+| Test USDC transfer | Independent verification pending |
+| Currency rates | Implemented |
+| Local fiat settlement | Simulated |
+| KYC | Simulated |
+| Kleros escrow | Integration under development |
+| Kleros dispute resolution | Not yet verified |
+| Public deployment | Pending |
 
-## Repository structure
+## Repository Structure
 
-```
-.
-├── prototype/          # Interactive HTML/CSS/JS prototype (V14, latest)
-│   ├── index.html
-│   ├── css/
-│   │   └── styles.css
-│   └── js/
-│       ├── theme.js      # Light/dark theme
-│       ├── auth-kyc.js   # Simulated login + KYC gate
-│       └── wallet.js     # Wallet UI and simulated payment flows
-└── README.md
-```
+- `local-demo/` — canonical web app (V21)
+- `apps/mobile/` — Flutter app
+- `prototype/` — historical HTML prototype
+- `supabase/` — migrations and Edge Functions
+- `docs/` — setup, backend, and blockchain proof
 
-## Run the prototype
+## Limitations
 
-Open `prototype/index.html` in a browser, or serve the folder:
+Development-stage testnet app. Test tokens have no monetary value. Local fiat settlement is simulated; real payments require a licensed partner.
 
-```bash
-cd prototype
-python3 -m http.server 8000
-# then visit http://localhost:8000
-```
+## Development
 
-The prototype is fully simulated and resets on reload.
-
-## Roadmap
-
-1. Merge Smart Scan and Protected Pay into the prototype
-2. Split `wallet.js` into feature modules; separate mock data from logic
-3. Real app (Flutter) with a backend — API keys stay server-side only
-4. Kleros Escrow V2 / Court V2 integration on testnet, then mainnet
-   evaluation (a merchant registry on Kleros Curate is planned; demo data
-   is sample data, and a listing is not proof of licensing)
-5. Licensed partner integration for real conversion and THB settlement
+Hackathon release is preserved in git history (V21 commit `850a8d3`). Features are developed on branches and tested before merging to `main`. UI is frozen during proof work.
