@@ -24,7 +24,7 @@ if(remote&&(!key||remote.includes('xqyiwixwcntajijuuelq')||!/^https:\/\/[a-z0-9]
 const sessions=new Map(),names=['justin','nina','narin'].map(x=>x+'@example.test'),ids=names.map(()=>randomUUID())
 let db
 if(!remote){
- db=new PGlite(process.env.TELO_MEMORY?undefined:'./demo-data')
+ db=new PGlite(process.env.TELO_MEMORY?undefined:(process.env.TELO_DATA_DIR||'./demo-data'))
  if(!(await db.query("select to_regclass('public.wallets') as t")).rows[0].t){
  const dir='supabase/migrations/'
  await db.exec("begin;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as 'select null::uuid';create role anon;create role authenticated;create role service_role;"+readdirSync(dir).sort().map(f=>read(dir+f,'utf8').replace('create extension if not exists pgcrypto;','')).join('\n')+'commit;')
