@@ -8,6 +8,7 @@ const settings={appId:publicId(process.env.PRIVY_APP_ID||local.appId),clientId:p
 import {market} from './market.mjs'
 let liveBookings=null;
 try{
+ if(process.env.TELO_PUBLIC_ORIGIN)throw Object.assign(Error('Live bookings disabled in public mode'),{code:'ENOENT'})
  const c=JSON.parse(read('booking.local.json','utf8'));
  const {liveBackend}=await import('./booking-contract/backend.mjs');
  liveBookings=await liveBackend(settings.users)
