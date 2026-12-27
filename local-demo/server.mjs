@@ -46,7 +46,9 @@ async function call(s,path,data){
  if(remote)return upstream('/functions/v1/api'+path,s.token,data)
  return (await db.query('select v15($1,$2,$3,$4) as result',[s.id,s.email,path,JSON.stringify(data||{})])).rows[0].result
 }
-const host='127.0.0.1:4176'
+const HOST=process.env.HOST||'127.0.0.1',PORT=Number(process.env.PORT||4176)
+if(!Number.isInteger(PORT)||PORT<1||PORT>65535)throw Error('Invalid PORT configuration')
+const host=HOST+':'+PORT
 createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
@@ -80,7 +82,7 @@ createServer(async(req,res)=>{
  if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify))$/.test(req.url))return reply({},404)
  return reply(await call(s,req.url.slice(4),body))
  }catch(e){reply({error:e.message},400)}
-}).listen(4176,'127.0.0.1',async()=>{
+}).listen(PORT,HOST,async()=>{
  console.log('Telo http://'+host,remote?'Sandbox':'Local PostgreSQL')
  if(process.platform==='win32' && process.env.TELO_OPEN==='1'){
    const {spawn}=await import('node:child_process')
