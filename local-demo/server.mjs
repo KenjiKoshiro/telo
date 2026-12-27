@@ -53,6 +53,7 @@ createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
  try{
+ if(req.url==='/health'){if(req.method!=='GET')return reply({},405);return reply({status:'ok'})}
  if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return reply({},403)
  if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('index.html'))}
  if(req.url==='/market'&&req.method==='GET'){const price=await rates();return price?reply(price):reply({error:'Market rates unavailable'},503)}
