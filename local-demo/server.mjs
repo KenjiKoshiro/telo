@@ -79,9 +79,9 @@ const server=createServer(async(req,res)=>{
  loginAttempts.push(now)
  const i=names.indexOf(body.email)
  if(i<0||body.password!=='test1234')return reply({error:'Invalid demo credentials'},401)
- if(body.email===names[2]&&remote&&process.env.TELO_TRIAL!=='1')throw Error('Enable sandbox trial user first');const s={id:i===2?randomUUID():ids[i],email:names[i]}
+ if(body.email===names[2]&&remote&&process.env.TELO_TRIAL!=='1')throw Error('Enable sandbox trial user first');const fresh=!remote&&(i===2||!!publicOrigin),s={id:fresh?randomUUID():ids[i],email:names[i]}
  if(remote)s.token=(await upstream('/auth/v1/token?grant_type=password',null,body)).access_token
- else if(i===2)await db.query('insert into auth.users values($1)',[s.id])
+ else if(fresh){if(publicOrigin&&(await db.query('select count(*)::int c from profiles')).rows[0].c>=5000)return reply({error:'Demo capacity reached'},503);await db.query('insert into auth.users values($1)',[s.id])}
  const info=await call(s,'/demo-account',{})
  pruneSessions();if(sessions.size>=MAX_SESSIONS)return reply({error:'Demo is busy; try again later'},503)
  s.expires=Date.now()+SESSION_TTL;const session=randomUUID();sessions.set(session,s)
