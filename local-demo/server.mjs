@@ -23,6 +23,7 @@ import {randomUUID} from 'node:crypto'
 const remote=process.env.TELO_SANDBOX_URL, key=process.env.TELO_PUBLIC_KEY
 if(remote&&(!key||remote.includes('xqyiwixwcntajijuuelq')||!/^https:\/\/[a-z0-9]+\.supabase\.co$|^http:\/\/127\.0\.0\.1:54321$/.test(remote)))throw Error('Use a separate sandbox with a public key')
 const sessions=new Map(),SESSION_TTL=2*60*60*1000,MAX_SESSIONS=500,pruneSessions=()=>{const now=Date.now();for(const[k,v]of sessions)if(v.expires<=now)sessions.delete(k)};setInterval(pruneSessions,60000).unref()
+const loginAttempts=[]
 const names=['justin','nina','narin'].map(x=>x+'@example.test'),ids=names.map(()=>randomUUID())
 let db
 if(!remote){
@@ -57,7 +58,7 @@ if(publicOrigin.protocol!=='https:'||publicOrigin.username||publicOrigin.passwor
 const allowedHost=publicOrigin?publicOrigin.host:host,allowedOrigin=publicOrigin?publicOrigin.origin:'http://'+host
 const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
- const reply=(x,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
+ const reply=(x,status=200,headers={})=>{res.writeHead(status,{'Content-Type':'application/json',...headers});res.end(JSON.stringify(x))}
  try{
  if(req.url==='/health'){if(req.method!=='GET')return reply({},405);return reply({status:'ok'})}
  if(req.headers.host!==allowedHost||req.headers.origin&&req.headers.origin!==allowedOrigin)return reply({},403)
@@ -73,6 +74,9 @@ const server=createServer(async(req,res)=>{
  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Error('Too large')}
  const body=raw?JSON.parse(raw):undefined
  if(req.url==='/login'){
+ const now=Date.now();while(loginAttempts.length&&loginAttempts[0]<=now-60000)loginAttempts.shift()
+ if(loginAttempts.length>=100)return reply({error:'Too many login attempts; try again shortly'},429,{'Retry-After':String(Math.max(1,Math.ceil((loginAttempts[0]+60000-now)/1000)))})
+ loginAttempts.push(now)
  const i=names.indexOf(body.email)
  if(i<0||body.password!=='test1234')return reply({error:'Invalid demo credentials'},401)
  if(body.email===names[2]&&remote&&process.env.TELO_TRIAL!=='1')throw Error('Enable sandbox trial user first');const s={id:i===2?randomUUID():ids[i],email:names[i]}
