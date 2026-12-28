@@ -23,7 +23,7 @@ import {randomUUID} from 'node:crypto'
 const remote=process.env.TELO_SANDBOX_URL, key=process.env.TELO_PUBLIC_KEY
 if(remote&&(!key||remote.includes('xqyiwixwcntajijuuelq')||!/^https:\/\/[a-z0-9]+\.supabase\.co$|^http:\/\/127\.0\.0\.1:54321$/.test(remote)))throw Error('Use a separate sandbox with a public key')
 const sessions=new Map(),SESSION_TTL=2*60*60*1000,MAX_SESSIONS=500,pruneSessions=()=>{const now=Date.now();for(const[k,v]of sessions)if(v.expires<=now)sessions.delete(k)};setInterval(pruneSessions,60000).unref()
-const loginAttempts=[]
+const loginAttempts=[];let pendingSessions=0,accountChain=Promise.resolve()
 const names=['justin','nina','narin'].map(x=>x+'@example.test'),ids=names.map(()=>randomUUID())
 let db
 if(!remote){
@@ -80,13 +80,15 @@ const server=createServer(async(req,res)=>{
  loginAttempts.push(now)
  const i=names.indexOf(body.email)
  if(i<0||body.password!=='test1234')return reply({error:'Invalid demo credentials'},401)
- if(body.email===names[2]&&remote&&process.env.TELO_TRIAL!=='1')throw Error('Enable sandbox trial user first');const fresh=!remote&&(i===2||!!publicOrigin),s={id:fresh?randomUUID():ids[i],email:names[i]}
- if(remote)s.token=(await upstream('/auth/v1/token?grant_type=password',null,body)).access_token
- else if(fresh){if(publicOrigin&&(await db.query('select count(*)::int c from profiles')).rows[0].c>=5000)return reply({error:'Demo capacity reached'},503);await db.query('insert into auth.users values($1)',[s.id])}
- const info=await call(s,'/demo-account',{})
- pruneSessions();if(sessions.size>=MAX_SESSIONS)return reply({error:'Demo is busy; try again later'},503)
+ if(body.email===names[2]&&remote&&process.env.TELO_TRIAL!=='1')throw Error('Enable sandbox trial user first');const fresh=!remote&&(i===2||!!publicOrigin),s={id:(i===2||fresh)?randomUUID():ids[i],email:names[i]}
+ pruneSessions();if(sessions.size+pendingSessions>=MAX_SESSIONS)return reply({error:'Demo is busy; try again later'},503)
+ pendingSessions++;try{
+ let info
+ if(fresh){const run=async()=>{if(publicOrigin&&(await db.query('select count(*)::int c from profiles')).rows[0].c>=5000)throw Error('Demo capacity reached');await db.query('insert into auth.users values($1)',[s.id]);try{return await call(s,'/demo-account',{})}catch(e){await db.query('delete from auth.users where id=$1',[s.id]);throw e}};info=await(accountChain=accountChain.then(run,run))}
+ else{if(remote)s.token=(await upstream('/auth/v1/token?grant_type=password',null,body)).access_token;info=await call(s,'/demo-account',{})}
  s.expires=Date.now()+SESSION_TTL;const session=randomUUID();sessions.set(session,s)
  return reply({...info,session})
+ }finally{pendingSessions--}
  }
  const id=req.headers.authorization?.slice(7);let s=sessions.get(id)
  if(s&&s.expires<=Date.now()){sessions.delete(id);s=undefined}
@@ -96,7 +98,7 @@ const server=createServer(async(req,res)=>{
  if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify))$/.test(req.url))return reply({},404)
  if(req.method!=='POST')return reply({},405)
  return reply(await call(s,req.url.slice(4),body))
- }catch(e){const safe=['Too large','Wallet locked','Invalid request or amount','Request conflict','Choose another registered demo recipient','Invalid merchant quote','Unsupported simulation','Insufficient balance','Unknown demo account','Unknown route'];reply({error:safe.includes(e.message)?e.message:'Request failed'},400)}
+ }catch(e){const safe=['Too large','Wallet locked','Invalid request or amount','Request conflict','Choose another registered demo recipient','Invalid merchant quote','Unsupported simulation','Insufficient balance','Unknown demo account','Unknown route','Demo capacity reached'];reply({error:safe.includes(e.message)?e.message:'Request failed'},400)}
 }).listen(PORT,HOST,async()=>{
  console.log('Telo http://'+host,remote?'Sandbox':'Local PostgreSQL')
  if(process.platform==='win32' && process.env.TELO_OPEN==='1'){
