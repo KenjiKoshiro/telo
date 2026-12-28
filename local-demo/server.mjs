@@ -22,7 +22,8 @@ import {createServer} from 'node:http'
 import {randomUUID} from 'node:crypto'
 const remote=process.env.TELO_SANDBOX_URL, key=process.env.TELO_PUBLIC_KEY
 if(remote&&(!key||remote.includes('xqyiwixwcntajijuuelq')||!/^https:\/\/[a-z0-9]+\.supabase\.co$|^http:\/\/127\.0\.0\.1:54321$/.test(remote)))throw Error('Use a separate sandbox with a public key')
-const sessions=new Map(),names=['justin','nina','narin'].map(x=>x+'@example.test'),ids=names.map(()=>randomUUID())
+const sessions=new Map(),SESSION_TTL=2*60*60*1000,MAX_SESSIONS=500,pruneSessions=()=>{const now=Date.now();for(const[k,v]of sessions)if(v.expires<=now)sessions.delete(k)};setInterval(pruneSessions,60000).unref()
+const names=['justin','nina','narin'].map(x=>x+'@example.test'),ids=names.map(()=>randomUUID())
 let db
 if(!remote){
  db=new PGlite(process.env.TELO_MEMORY?undefined:(process.env.TELO_DATA_DIR||'./demo-data'))
@@ -78,10 +79,12 @@ const server=createServer(async(req,res)=>{
  if(remote)s.token=(await upstream('/auth/v1/token?grant_type=password',null,body)).access_token
  else if(i===2)await db.query('insert into auth.users values($1)',[s.id])
  const info=await call(s,'/demo-account',{})
- const session=randomUUID();sessions.set(session,s)
+ pruneSessions();if(sessions.size>=MAX_SESSIONS)return reply({error:'Demo is busy; try again later'},503)
+ s.expires=Date.now()+SESSION_TTL;const session=randomUUID();sessions.set(session,s)
  return reply({...info,session})
  }
- const id=req.headers.authorization?.slice(7),s=sessions.get(id)
+ const id=req.headers.authorization?.slice(7);let s=sessions.get(id)
+ if(s&&s.expires<=Date.now()){sessions.delete(id);s=undefined}
  if(!s)return reply({error:'Log in again'},401)
  if(req.url==='/api/bookings-chain'||req.url==='/api/bookings-chain/outcome'){if(req.url==='/api/bookings-chain'&&req.method!=='GET'||req.url!=='/api/bookings-chain'&&req.method!=='POST')return reply({},405);if(!liveBookings)return reply({error:'Live booking deployment is not configured'},503);return reply(await liveBookings(s.email,req.url,body))}
  if(req.url==='/logout'){sessions.delete(id);if(remote)await upstream('/auth/v1/logout',s.token,{});return reply({})}
