@@ -61,7 +61,8 @@ const server=createServer(async(req,res)=>{
  const reply=(x,status=200,headers={})=>{res.writeHead(status,{'Content-Type':'application/json',...headers});res.end(JSON.stringify(x))}
  try{
  if(req.url==='/health'){if(req.method!=='GET')return reply({},405);return reply({status:'ok'})}
- if(req.headers.host!==allowedHost||req.headers.origin&&req.headers.origin!==allowedOrigin)return reply({},403)
+ if(req.headers.host!==allowedHost||'origin'in req.headers&&req.headers.origin!==allowedOrigin)return reply({},403)
+ if(['/','/market.js','/settings.js','/wallet-api.js','/embedded.js','/receipt.html','/hybrid.js','/receipt.js','/chain.js','/kleros.js','/protected.js','/booking.js','/booking-chain.js','/favicon.ico'].includes(req.url)&&req.method!=='GET')return reply({},405)
  if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(read('index.html'))}
  if(req.url==='/market'&&req.method==='GET'){const price=await rates();return price?reply(price):reply({error:'Market rates unavailable'},503)}
  if(req.url==='/market.js'){res.setHeader('Content-Type','text/javascript');return res.end(read('market.js'))}
@@ -71,9 +72,9 @@ const server=createServer(async(req,res)=>{
  if(['/hybrid.js','/receipt.js','/chain.js','/kleros.js','/protected.js','/booking.js','/booking-chain.js'].includes(req.url)){res.setHeader('Content-Type','text/javascript');return res.end(read(req.url.slice(1)))}
  if(req.url==='/favicon.ico')return res.end()
  if(req.headers['content-type']!=='application/json')return reply({},415)
- let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Error('Too large')}
+ let raw='',size=0;for await(const chunk of req){size+=chunk.length;if(size>8192)throw Error('Too large');raw+=chunk}
  const body=raw?JSON.parse(raw):undefined
- if(req.url==='/login'){
+ if(req.url==='/login'){if(req.method!=='POST')return reply({},405)
  const now=Date.now();while(loginAttempts.length&&loginAttempts[0]<=now-60000)loginAttempts.shift()
  if(loginAttempts.length>=100)return reply({error:'Too many login attempts; try again shortly'},429,{'Retry-After':String(Math.max(1,Math.ceil((loginAttempts[0]+60000-now)/1000)))})
  loginAttempts.push(now)
@@ -91,10 +92,11 @@ const server=createServer(async(req,res)=>{
  if(s&&s.expires<=Date.now()){sessions.delete(id);s=undefined}
  if(!s)return reply({error:'Log in again'},401)
  if(req.url==='/api/bookings-chain'||req.url==='/api/bookings-chain/outcome'){if(req.url==='/api/bookings-chain'&&req.method!=='GET'||req.url!=='/api/bookings-chain'&&req.method!=='POST')return reply({},405);if(!liveBookings)return reply({error:'Live booking deployment is not configured'},503);return reply(await liveBookings(s.email,req.url,body))}
- if(req.url==='/logout'){sessions.delete(id);if(remote)await upstream('/auth/v1/logout',s.token,{});return reply({})}
+ if(req.url==='/logout'){if(req.method!=='POST')return reply({},405);sessions.delete(id);if(remote)await upstream('/auth/v1/logout',s.token,{});return reply({})}
  if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify))$/.test(req.url))return reply({},404)
+ if(req.method!=='POST')return reply({},405)
  return reply(await call(s,req.url.slice(4),body))
- }catch(e){reply({error:e.message},400)}
+ }catch(e){const safe=['Too large','Wallet locked','Invalid request or amount','Request conflict','Choose another registered demo recipient','Invalid merchant quote','Unsupported simulation','Insufficient balance','Unknown demo account','Unknown route'];reply({error:safe.includes(e.message)?e.message:'Request failed'},400)}
 }).listen(PORT,HOST,async()=>{
  console.log('Telo http://'+host,remote?'Sandbox':'Local PostgreSQL')
  if(process.platform==='win32' && process.env.TELO_OPEN==='1'){
