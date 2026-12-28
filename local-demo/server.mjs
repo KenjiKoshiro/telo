@@ -84,7 +84,7 @@ const server=createServer(async(req,res)=>{
  pruneSessions();if(sessions.size+pendingSessions>=MAX_SESSIONS)return reply({error:'Demo is busy; try again later'},503)
  pendingSessions++;try{
  let info
- if(fresh){const run=async()=>{if(publicOrigin&&(await db.query('select count(*)::int c from profiles')).rows[0].c>=5000)throw Error('Demo capacity reached');await db.query('insert into auth.users values($1)',[s.id]);try{return await call(s,'/demo-account',{})}catch(e){await db.query('delete from auth.users where id=$1',[s.id]);throw e}};info=await(accountChain=accountChain.then(run,run))}
+ if(fresh){const run=async()=>{if(publicOrigin&&(await db.query('select count(*)::int c from profiles')).rows[0].c>=5000)throw Object.assign(Error('Demo capacity reached'),{status:503});await db.query('insert into auth.users values($1)',[s.id]);try{return await call(s,'/demo-account',{})}catch(e){await db.query('delete from auth.users where id=$1',[s.id]);throw e}};info=await(accountChain=accountChain.then(run,run))}
  else{if(remote)s.token=(await upstream('/auth/v1/token?grant_type=password',null,body)).access_token;info=await call(s,'/demo-account',{})}
  s.expires=Date.now()+SESSION_TTL;const session=randomUUID();sessions.set(session,s)
  return reply({...info,session})
@@ -95,10 +95,11 @@ const server=createServer(async(req,res)=>{
  if(!s)return reply({error:'Log in again'},401)
  if(req.url==='/api/bookings-chain'||req.url==='/api/bookings-chain/outcome'){if(req.url==='/api/bookings-chain'&&req.method!=='GET'||req.url!=='/api/bookings-chain'&&req.method!=='POST')return reply({},405);if(!liveBookings)return reply({error:'Live booking deployment is not configured'},503);return reply(await liveBookings(s.email,req.url,body))}
  if(req.url==='/logout'){if(req.method!=='POST')return reply({},405);sessions.delete(id);if(remote)await upstream('/auth/v1/logout',s.token,{});return reply({})}
- if(!/^\/api\/(wallet|transactions|kyc\/(pending|demo-verify))$/.test(req.url))return reply({},404)
+ if(!/^\/api\/(wallet(\/(send|pay|simulate))?|transactions|kyc\/(pending|demo-verify))$/.test(req.url))return reply({},404)
  if(req.method!=='POST')return reply({},405)
+ if(publicOrigin&&req.url==='/api/wallet/send')return reply({error:'Simulated transfers between demo accounts are unavailable in public mode.'},403)
  return reply(await call(s,req.url.slice(4),body))
- }catch(e){const safe=['Too large','Wallet locked','Invalid request or amount','Request conflict','Choose another registered demo recipient','Invalid merchant quote','Unsupported simulation','Insufficient balance','Unknown demo account','Unknown route','Demo capacity reached'];reply({error:safe.includes(e.message)?e.message:'Request failed'},400)}
+ }catch(e){const safe=['Too large','Wallet locked','Invalid request or amount','Request conflict','Choose another registered demo recipient','Invalid merchant quote','Unsupported simulation','Insufficient balance','Unknown demo account','Unknown route','Demo capacity reached'];reply({error:safe.includes(e.message)?e.message:'Request failed'},e.status||400)}
 }).listen(PORT,HOST,async()=>{
  console.log('Telo http://'+host,remote?'Sandbox':'Local PostgreSQL')
  if(process.platform==='win32' && process.env.TELO_OPEN==='1'){
