@@ -21,6 +21,29 @@ if(!document.getElementById('ppStyle')){const st=document.createElement('style')
 .ppGas{border:1px solid var(--stroke);border-radius:12px;padding:12px;margin:12px 0}
 .ppPath{line-height:1.7}
 #protectedRoot [hidden]{display:none!important}
+
+#ppActionModal{position:fixed;inset:0;margin:auto;padding:0;border:1px solid var(--stroke);border-radius:22px;background:var(--surface);color:var(--fg);width:min(calc(100% - 32px),420px);max-width:420px;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+#ppActionModal::backdrop{background:rgba(5,6,4,.6)}
+@supports (backdrop-filter:blur(6px)){#ppActionModal::backdrop{backdrop-filter:blur(6px)}}
+#ppActionModal[open]{animation:ppModalIn 200ms cubic-bezier(.22,1,.36,1)}
+#ppActionModal[open]::backdrop{animation:ppBackdropIn 160ms ease-out}
+#ppActionModal.ppClosing{animation:ppModalOut 140ms ease-in forwards}
+#ppActionModal.ppClosing::backdrop{animation:ppBackdropOut 140ms ease-in forwards}
+@keyframes ppModalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes ppModalOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.98)}}
+@keyframes ppBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes ppBackdropOut{from{opacity:1}to{opacity:0}}
+#ppModalBody{padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:641px){#ppModalBody{padding:24px}#ppActionModal{max-height:85dvh}}
+#ppActionModal h2{margin:0 0 6px;outline:none}
+#ppActionModal .ppModalAmount{font-size:26px;font-weight:800;margin:14px 0 8px;overflow-wrap:anywhere}
+#ppActionModal button{display:block;width:100%;min-height:48px;margin:12px 0 0;padding:14px;text-align:center;border:none;border-radius:25px;background:var(--lime);color:#101110;font-weight:700;cursor:pointer}
+#ppActionModal button.secondary{background:var(--sub);color:var(--fg)}
+#ppActionModal button:disabled{opacity:.58;cursor:default}
+#ppActionModal input{width:100%;box-sizing:border-box;text-align:center;letter-spacing:8px;font-size:24px;padding:14px;background:var(--sub);color:var(--fg);border-radius:14px;border:1px solid var(--stroke)}
+#ppActionModal input:focus{outline:2px solid var(--accent)}
+#ppActionModal [role=alert]{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){#ppActionModal[open],#ppActionModal[open]::backdrop,#ppActionModal.ppClosing,#ppActionModal.ppClosing::backdrop{animation:none}}
 `;document.head.append(st)}
 window.openProtected=async()=>{
  if(!verified14||person14>1)return
@@ -54,7 +77,6 @@ window.openProtected=async()=>{
  +'<section><h2>My protected payments</h2><p>Select a payment to see its status and available actions.</p>'
  +'<label>Escrow ID<input id=escId inputmode=numeric placeholder="Enter escrow ID"></label>'
  +'<button class=secondary id=escRead>View protected payment</button><div id=escRecent></div><div id=escDetails></div></section>'
- +'<section id=escActionReview hidden></section>'
  +'</div>'
  +'<p role=status id=escStatus>Checking wallet…</p><div id=escTx></div>'
  const $=id=>root.querySelector('#esc'+id),status=v=>$('Status').textContent=v,key='telo:escrow:'+lower(me),pendingKey=key+':pending'
@@ -87,7 +109,7 @@ window.openProtected=async()=>{
    if(x===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')
   })
  }
- function lock(v){working=v;for(const b of root.querySelectorAll('button:not(.ppTabs button),input,select'))b.disabled=v||b.dataset.keepDisabled==='1'}
+ function lock(v){working=v;for(const b of root.querySelectorAll('button:not(.ppTabs button):not(#ppActionModal button),input:not(#ppActionModal input),select'))b.disabled=v||b.dataset.keepDisabled==='1'}
  async function run(fn){if(working||!alive())return;lock(true);try{await fn()}catch(e){if(alive())status(e.message||'Action unavailable. Try again.')}finally{if(alive())lock(false)}}
  async function connected(){guard();p=await teloPrivy.provider(i,true);if(await rpc(p,'eth_chainId')!==K.CHAIN)throw Error('Switch to Arbitrum Sepolia in Wallet first');if(lower((await rpc(p,'eth_accounts'))[0])!==lower(me))throw Error('Wrong wallet');await K.verifyDeployment(p);guard()}
  function units(raw){if(!/^(0|[1-9]\d{0,2})(\.\d{1,6})?$/.test(raw))throw Error('Enter a positive test USDC amount, up to six decimals.');const [w,f='']=raw.split('.');const n=BigInt(w+f.padEnd(6,'0'));if(n<=0n||n>K.MAX)throw Error('Use 0–100 test USDC for this demo.');return n}
@@ -102,9 +124,172 @@ window.openProtected=async()=>{
   if(balance<limit*cap+value){const e=Error('Insufficient test ETH for fee and network maximum.');e.gas={required:limit*cap+value,balance};throw e}
   return {desc,used,price,base,balance,max:cap*limit,value,tx:{...tx,gas:K.hex(limit),maxFeePerGas:K.hex(cap),maxPriorityFeePerGas:K.hex(tip)}}
  }
+
+ // --- Confirm action modal (detail actions only) ---
+ // One reusable native <dialog>; PIN is entered inside the same modal and
+ // the dialog is closed before Privy signing is invoked (never stacked).
+ let modalState=null,modalToken=0,scrollLock=null
+ const dialogEl=()=>root.querySelector('#ppActionModal')
+ function lockScroll(){
+  if(scrollLock)return
+  const vp=document.querySelector('.viewport')
+  scrollLock={body:document.body.style.overflow,vp:vp?vp.style.overflow:'',vpEl:vp,top:vp?vp.scrollTop:0,y:scrollY}
+  document.body.style.overflow='hidden';if(vp)vp.style.overflow='hidden'
+ }
+ function unlockScroll(){
+  if(!scrollLock)return
+  document.body.style.overflow=scrollLock.body
+  if(scrollLock.vpEl){scrollLock.vpEl.style.overflow=scrollLock.vp;scrollLock.vpEl.scrollTop=scrollLock.top}
+  scrollLock=null
+ }
+ function ensureDialog(){
+  let d=dialogEl()
+  if(d)return d
+  d=document.createElement('dialog');d.id='ppActionModal'
+  d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','ppModalTitle');d.setAttribute('aria-describedby','ppModalDesc')
+  d.innerHTML='<div id=ppModalBody></div>'
+  let downOutside=false
+  d.addEventListener('pointerdown',e=>{downOutside=e.target===d})
+  d.addEventListener('pointerup',e=>{if(downOutside&&e.target===d)dismissModal();downOutside=false})
+  d.addEventListener('cancel',e=>{e.preventDefault();dismissModal()})
+  root.append(d);return d
+ }
+ function openDialog(){
+  const d=ensureDialog();d.classList.remove('ppClosing')
+  if(!d.open){lockScroll();d.showModal()}
+  return d
+ }
+ function closeDialogNow(){
+  const d=dialogEl();if(d&&d.open)d.close();unlockScroll()
+ }
+ function dismissModal(){
+  const st=modalState;if(!st||st.closing)return
+  st.closing=true;modalToken++;modalState=null;quote=null
+  const d=dialogEl(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const finish=()=>{closeDialogNow();if(st.trigger&&st.trigger.isConnected)st.trigger.focus();status('Cancelled · Nothing submitted')}
+  if(d&&d.open&&!reduced){d.classList.add('ppClosing');setTimeout(finish,140)}else finish()
+ }
+ function modalHead(st,desc){
+  return '<h2 id=ppModalTitle tabindex=-1>Confirm action</h2>'
+   +'<p><b>'+safe(st.opts.label)+'</b> · Payment #'+safe(st.meta.id)+'</p>'
+   +'<p id=ppModalDesc>'+safe(desc)+'</p>'
+   +'<div class=ppModalAmount>'+safe(st.opts.amountText||st.detail)+'</div>'
+ }
+ function renderModal(html,focusSel){
+  const d=openDialog();d.querySelector('#ppModalBody').innerHTML=html
+  const f=d.querySelector(focusSel||'#ppModalTitle');if(f)f.focus()
+  return d
+ }
+ function modalSummary(st,q){
+  return '<div class=row><span>Other party</span><b>'+safe(name)+'</b></div>'
+   +'<div class=row><span>Network</span><b>Arbitrum Sepolia</b></div>'
+   +'<div class=row><span>Maximum network fee</span><b>'+fmt(q.max,18)+' test ETH</b></div>'
+   +(st.value?'<div class=row><span>Arbitration fee</span><b>'+fmt(st.value,18)+' test ETH</b></div>':'')
+   +'<small>Review the amount and destination again in Privy. Only you can sign.</small>'
+ }
+ function renderModalChecking(st){
+  renderModal(modalHead(st,st.opts.consequence)
+   +'<p role=status>Checking network fees…</p>'
+   +'<button disabled data-keep-disabled=1>Checking fees…</button>'
+   +'<button class=secondary id=ppModalCancel>Cancel</button>')
+  dialogEl().querySelector('#ppModalCancel').onclick=dismissModal
+ }
+ function renderModalGas(st,gas){
+  const d=renderModal(modalHead(st,st.opts.consequence)
+   +'<div class=ppGas><b>Insufficient gas</b><p>Required: '+fmt(gas.required,18)+' test ETH<br>Available: '+fmt(gas.balance,18)+' test ETH</p><p>Add test ETH to your wallet to continue.</p></div>'
+   +'<button disabled data-keep-disabled=1>Continue with PIN</button>'
+   +'<button class=secondary id=ppModalRetry>Check balance again</button>'
+   +'<button class=secondary id=ppModalCancel>Cancel</button>')
+  d.querySelector('#ppModalRetry').onclick=()=>run(async()=>{await connected();await reviewModal(st)})
+  d.querySelector('#ppModalCancel').onclick=dismissModal
+  status('Insufficient gas · Nothing submitted')
+ }
+ function renderModalError(st,message,retryLabel){
+  const d=renderModal(modalHead(st,st.opts.consequence)
+   +'<p role=alert>'+safe(message)+'</p>'
+   +(retryLabel?'<button id=ppModalRetry>'+safe(retryLabel)+'</button>':'<button disabled data-keep-disabled=1>Continue with PIN</button>')
+   +'<button class=secondary id=ppModalCancel>Cancel</button>')
+  if(retryLabel)d.querySelector('#ppModalRetry').onclick=()=>run(async()=>{await connected();await reviewModal(st)})
+  d.querySelector('#ppModalCancel').onclick=dismissModal
+ }
+ function renderModalConfirm(st,q,error){
+  const d=renderModal(modalHead(st,st.opts.consequence)+modalSummary(st,q)
+   +(error?'<p role=alert>'+safe(error)+'</p>':'')
+   +'<button id=ppModalSign>Continue with PIN</button>'
+   +'<button class=secondary id=ppModalCancel>Cancel</button>')
+  d.querySelector('#ppModalSign').onclick=()=>{
+   if(st.busy||!quote||quote!==st.quote)return
+   st.busy=true;renderModalPin(st)
+  }
+  d.querySelector('#ppModalCancel').onclick=dismissModal
+  status('Review · No transaction submitted')
+ }
+ function renderModalPin(st,error){
+  st.busy=false
+  const d=renderModal('<h2 id=ppModalTitle tabindex=-1>Enter demo PIN</h2>'
+   +'<p id=ppModalDesc><b>'+safe(st.opts.label)+'</b> · Payment #'+safe(st.meta.id)+'</p>'
+   +'<div class=ppModalAmount>'+safe(st.opts.amountText||st.detail)+'</div>'
+   +'<form autocomplete=off><input id=ppModalPin aria-label="Six test digits" inputmode=numeric type=password autocomplete=off maxlength=6>'
+   +'<p role=alert>'+safe(error||'')+'</p>'
+   +'<button id=ppModalVerify>Verify PIN</button>'
+   +'<button type=button class=secondary id=ppModalCancel>Cancel</button></form>','#ppModalPin')
+  const field=d.querySelector('#ppModalPin')
+  field.oninput=()=>field.value=field.value.replace(/[^0-9]/g,'')
+  d.querySelector('#ppModalCancel').onclick=dismissModal
+  d.querySelector('form').onsubmit=e=>{
+   e.preventDefault();if(st.busy)return
+   const v=field.value;field.value=''
+   if(!/^[0-9]{6}$/.test(v))return renderModalPin(st,'Enter exactly six digits.')
+   let expected=null;try{expected=demoCode}catch{}
+   if(!expected||v!==expected)return renderModalPin(st,'Incorrect PIN. Please try again.')
+   if(!alive()||!quote||quote!==st.quote){dismissModal();return}
+   st.busy=true;submitFromModal(st)
+  }
+ }
+ async function submitFromModal(st){
+  const approved=st.quote
+  // Close the dialog and release the focus trap before Privy opens.
+  closeDialogNow()
+  await run(async()=>{
+   try{
+    if(navigator.locks)await navigator.locks.request(key,{ifAvailable:true},async l=>{if(!l)throw Error('Another Protected Pay action is in progress');await submit(approved)})
+    else await submit(approved)
+    modalState=null
+   }catch(e){
+    if(approved.submitted||load(pendingKey,null)){modalState=null;status(e.message||'Check the pending receipt before trying again.');return}
+    if(!alive()){modalState=null;return}
+    // Pre-submission failure: restore confirmation in the modal.
+    st.busy=false;modalState=st
+    if(e.stale){quote=null;renderModalError(st,'Network fee changed. Review the new maximum before signing.','Check again')}
+    else if(e.unknown){quote=null;renderModalError(st,e.message,null)}
+    else{
+     const msg=/reject|denied|declin/i.test(e.message||'')?'You declined the transaction.':(e.message||'Signing failed. Try again.')
+     renderModalConfirm(st,approved,msg)
+    }
+    status('Nothing submitted')
+   }
+  })
+ }
+ async function reviewModal(st){
+  if(load(pendingKey,null))throw Error('A previously submitted action still needs a receipt. Refresh it first.')
+  modalState=st;const token=++modalToken
+  renderModalChecking(st)
+  let q
+  try{q=await estimate(st.to,st.data,st.value)}
+  catch(e){
+   if(token!==modalToken||modalState!==st)return
+   if(e.gas){renderModalGas(st,e.gas);return}
+   renderModalError(st,'Unable to estimate the network fee. '+(e.message||''),'Check again');return
+  }
+  if(token!==modalToken||modalState!==st)return
+  guard();quote={...q,kind:st.kind,meta:st.meta,detail:st.detail};st.quote=quote
+  renderModalConfirm(st,q)
+ }
+
  // Renders one signing card into target. Approve (permission), fund (money
  // movement) and detail actions get deliberately different layouts.
  async function review(kind,to,data,value,meta,detail,target,opts={}){
+  if(opts.modal)return reviewModal({kind,to,data,value,meta,detail,opts,quote:null,busy:false,closing:false})
   if(load(pendingKey,null))throw Error('A previously submitted action still needs a receipt. Refresh it first.')
   let q
   try{q=await estimate(to,data,value)}
@@ -135,10 +320,11 @@ window.openProtected=async()=>{
  async function submit(q){
   if(load(pendingKey,null))throw Error('A pending action must be checked before retrying')
   await connected();const fresh=await estimate(q.tx.to,q.tx.data,q.value)
-  if(fresh.used>BigInt(q.tx.gas)||fresh.base+BigInt(q.tx.maxPriorityFeePerGas)>BigInt(q.tx.maxFeePerGas)||fresh.balance<q.max+q.value){status('Network fee changed. Go back and review the new maximum.');quote=null;return}
+  if(fresh.used>BigInt(q.tx.gas)||fresh.base+BigInt(q.tx.maxPriorityFeePerGas)>BigInt(q.tx.maxFeePerGas)||fresh.balance<q.max+q.value){quote=null;const e=Error('Network fee changed. Go back and review the new maximum.');e.stale=true;throw e}
   guard();status('Awaiting your Privy confirmation…')
   const h=await rpc(p,'eth_sendTransaction',q.tx)
-  if(!K.hash(h))throw Error('Unknown submission response. Check Privy before trying again.')
+  if(!K.hash(h)){const e=Error('Unknown submission response. Check Privy before trying again.');e.unknown=true;throw e}
+  q.submitted=true
   const entry={hash:h,kind:q.kind,to:q.tx.to,meta:q.meta}
   save(pendingKey,entry);quote=null;txLink(h)
   await checkReceipt(entry)
@@ -174,7 +360,7 @@ window.openProtected=async()=>{
    $('Step3').querySelector('#escEdit3').onclick=()=>showStep(1)
    showStep(3);status('USDC approved. Continue to funding when ready.')
   }else{
-   save(pendingKey,null);$('ActionReview').hidden=true;await display(BigInt(entry.meta.id));status('Confirmed · Escrow state refreshed')
+   save(pendingKey,null);closeDialogNow();modalState=null;await display(BigInt(entry.meta.id));status('Confirmed · Escrow state refreshed')
   }
  }
  async function fundReview(meta){
@@ -243,14 +429,23 @@ window.openProtected=async()=>{
   guard();record(id);shown=id
   const d=$('Details');d.innerHTML='<div class=ledger><h2>#'+id+' · '+safe(statuses[st])+'</h2><div class=row><b>Held balance</b><b>'+fmt(t.amount)+' USDC</b></div><p>You are the '+(buyer?'buyer':'provider')+' · Other party '+safe(name)+'</p><small>Deadline: '+safe(new Date(Number(t.deadline)*1000).toLocaleString())+'</small>'+(st===5?'<p>On-chain dispute ID: '+t.disputeID+'</p><a href="https://dev--kleros-v2-testnet.netlify.app/" target="_blank" rel="noopener noreferrer">Open Kleros Court</a>':'')+'</div>'
   const escrowLink=document.createElement('a');escrowLink.href='https://dev--kleros-escrow-v2.netlify.app/#/transactions/'+id;escrowLink.target='_blank';escrowLink.rel='noopener noreferrer';escrowLink.textContent='View on Kleros Escrow';d.append(escrowLink)
+  const consequences={
+   pay:'Release funds from escrow to the recipient. This action cannot be undone once confirmed.',
+   refund:'Return funds to the buyer. This action cannot be undone once confirmed.',
+   execute:'Release funds to the provider after the deadline. This action cannot be undone once confirmed.',
+   propose:'Propose this settlement to the other party. Funds move only if they accept.',
+   accept:'Accept the proposed settlement. Review the distribution of funds before continuing.',
+   feeBuyer:'Pay the arbitration fee to proceed with the dispute. A separate network fee may apply.',
+   feeSeller:'Pay the arbitration fee to proceed with the dispute. A separate network fee may apply.',
+   timeoutBuyer:'Resolve the payment after the missed arbitration fee deadline. This action cannot be undone once confirmed.',
+   timeoutSeller:'Resolve the payment after the missed arbitration fee deadline. This action cannot be undone once confirmed.'
+  }
   function action(label,kind,n,feeAction=false,detail=label){
    const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=()=>run(async()=>{
     await connected();const current=await K.read(p,id,me,peer);const value=feeAction?await K.fee(p,current,me):0n
-    await review(kind,K.ESCROW,K.encode.action(kind,id,n),value,{id:String(id)},detail+(feeAction?' · '+fmt(value,18)+' test ETH':''),$('ActionReview'),{
-     head:'<h2>Confirm action</h2><p><b>'+safe(label)+'</b> · Payment #'+id+'</p><h2 class=money>'+safe(detail)+'</h2>',
-     signLabel:'Continue with PIN',
-     backLabel:'Cancel',
-     onBack:()=>{quote=null;$('ActionReview').hidden=true;status('Cancelled · Nothing submitted')}
+    await review(kind,K.ESCROW,K.encode.action(kind,id,n),value,{id:String(id)},detail,null,{
+     modal:true,trigger:b,label,consequence:consequences[kind]||'Review this action before continuing.',
+     amountText:feeAction?fmt(value,18)+' test ETH arbitration fee':detail
     })
    });d.append(b)
   }
