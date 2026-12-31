@@ -18,7 +18,7 @@ Thailand-first USDC travel wallet for visitors without a local bank account. Sca
 - Supabase backend with FCM push notification wiring and atomic wallet pay/send
 - Kleros Protected Pay escrow with dispute flow (Arbitrum Sepolia testnet)
 - Flutter mobile app in `apps/mobile`
-- Capacitor Android remote-wrap APK prototype (local build, not in this repo yet)
+- Capacitor Android remote-wrap app in `apps/capacitor` (debug APK built by GitHub Actions, verified working on a real phone)
 - Smart Scan pre-payment safety checks: scope defined, not built yet
 
 ## Implementation Status
@@ -34,12 +34,14 @@ Thailand-first USDC travel wallet for visitors without a local bank account. Sca
 | Kleros dispute resolution | In progress — escrow #117 is Kleros Court Case #135 |
 | Atomic wallet pay/send | Deployed — Supabase migration `202612310004`, Edge Function `api` v5 |
 | Public deployment | Live on Railway (app) and Vercel (marketing site) |
+| Capacitor Android app | Remote-wrap prototype in `apps/capacitor`, CI debug APK |
 | Smart Scan | Scope defined, not built |
 
 ## Repository Structure
 
 - `local-demo/` — canonical web app (V21)
 - `apps/mobile/` — Flutter app
+- `apps/capacitor/` — Capacitor Android remote-wrap app
 - `prototype/` — historical HTML prototype
 - `supabase/` — migrations and Edge Functions
 - `docs/` — setup, backend, and blockchain proof

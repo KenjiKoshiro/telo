@@ -1,0 +1,1 @@
+{"android":{"allowMixedContent":false},"appId":"app.telo.demo","appName":"TELO","server":{"allowNavigation":["telo-production.up.railway.app","*.privy.io","auth.privy.io"],"cleartext":false,"url":"https://telo-production.up.railway.app"},"webDir":"www"}
