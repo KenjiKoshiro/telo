@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -165,7 +166,45 @@ class Backend {
   /// Pay a sample merchant through the backend so the payment is a
   /// real DB record and the payment push is sent. Returns false when
   /// offline/not signed in; the UI still shows the simulated result.
-  static Future<bool> payMerchant(String merchantName, double amountThb) async {
+  // One idempotency key per payment intent (same merchant + amount).
+  // The key is kept until the payment succeeds, so a double-tap, retry
+  // or timeout-then-retry replays the original result server-side
+  // instead of debiting twice. A different merchant/amount is a new
+  // intent and gets a fresh key.
+  static String? _payIntentKey;
+  static String? _payIntentFingerprint;
+  static Future<bool>? _payInFlight;
+
+  static String _newIdempotencyKey() {
+    final r = Random.secure();
+    final bytes = List<int>.generate(16, (_) => r.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // UUID v4
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-'
+        '${hex.substring(20)}';
+  }
+
+  static Future<bool> payMerchant(String merchantName, double amountThb) {
+    final fingerprint = '$merchantName|$amountThb';
+    // Double-tap while a payment is in flight joins the same intent.
+    if (_payInFlight != null && _payIntentFingerprint == fingerprint) {
+      return _payInFlight!;
+    }
+    if (_payIntentFingerprint != fingerprint) {
+      _payIntentFingerprint = fingerprint;
+      _payIntentKey = _newIdempotencyKey();
+    }
+    final future = _payMerchantOnce(merchantName, amountThb);
+    _payInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_payInFlight, future)) _payInFlight = null;
+    });
+  }
+
+  static Future<bool> _payMerchantOnce(
+      String merchantName, double amountThb) async {
     if (!_ready || _db.auth.currentSession == null) return false;
     try {
       final merchants =
@@ -178,10 +217,15 @@ class Backend {
       final res = await _api('/wallet/pay', {
         'merchant_id': match['id'],
         'amount_thb': amountThb,
-        'idempotency_key':
-            'app-${DateTime.now().millisecondsSinceEpoch}',
+        'idempotency_key': _payIntentKey,
       });
-      return res?['ok'] == true;
+      final ok = res?['ok'] == true;
+      if (ok) {
+        // Intent resolved; the next payment gets a fresh key.
+        _payIntentKey = null;
+        _payIntentFingerprint = null;
+      }
+      return ok;
     } catch (e) {
       debugPrint('Backend pay failed: $e');
       return false;
