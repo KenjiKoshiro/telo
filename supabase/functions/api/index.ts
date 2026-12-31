@@ -5,7 +5,6 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const DEMO_RATE_THB = 35; // demo exchange rate, not live FX
 
 const db = createClient(SUPABASE_URL, SERVICE_KEY);
 
@@ -43,8 +42,12 @@ async function queueNotification(
     data,
     status: "pending",
   }).then(() => {}, () => {}); // duplicate event_key = already queued
-  // Dispatch immediately so the phone push arrives without waiting
-  // for a scheduled run. Failure here never fails the payment.
+  await dispatchNotifications();
+}
+
+// Trigger the outbox dispatcher. Failure never fails the payment; the
+// notification stays queued for the next dispatch run.
+async function dispatchNotifications() {
   try {
     await fetch(`${SUPABASE_URL}/functions/v1/dispatch-notifications`, {
       method: "POST",
@@ -55,6 +58,32 @@ async function queueNotification(
       body: "{}",
     });
   } catch (_) { /* notification stays queued for the next dispatch */ }
+}
+
+// Map wallet RPC errors (raised in 202612310004_atomic_wallet.sql) to
+// HTTP statuses. Sender identity always comes from the verified auth
+// token (user.id); a client-supplied sender id is never read.
+const WALLET_ERROR_STATUS: Record<string, number> = {
+  idempotency_key_required: 400,
+  invalid_amount: 400,
+  insufficient_balance: 400,
+  self_send: 400,
+  merchant_not_found: 404,
+  wallet_not_found: 404,
+  recipient_not_found: 404,
+  idempotency_conflict: 409,
+};
+
+async function walletRpc(fn: string, args: Record<string, unknown>) {
+  const { data, error } = await db.rpc(fn, args);
+  if (error) {
+    const status = WALLET_ERROR_STATUS[error.message] ?? 400;
+    return json({ error: error.message }, status);
+  }
+  // Notification rows were written in the same DB transaction; dispatch
+  // after commit. Replays already dispatched on the first attempt.
+  if (!data.replayed) await dispatchNotifications();
+  return json(data);
 }
 
 Deno.serve(async (req) => {
@@ -134,106 +163,47 @@ Deno.serve(async (req) => {
     return json({ wallet: data });
   }
 
-  // POST /wallet/pay — pay a merchant in THB, deduct demo USDC
+  // POST /wallet/pay — pay a merchant in THB, deduct demo USDC.
+  // Atomic: one DB transaction via wallet_pay RPC (lock, balance check,
+  // debit, tx record, notification outbox, idempotency claim).
   if (req.method === "POST" && path === "/wallet/pay") {
-    const { merchant_id, amount_thb, idempotency_key } = await req.json();
-    if (!merchant_id || !(amount_thb > 0)) {
+    const { merchant_id, amount_thb, idempotency_key } =
+      await req.json().catch(() => ({}));
+    if (!merchant_id || typeof amount_thb !== "number" ||
+        !Number.isFinite(amount_thb)) {
       return json({ error: "merchant_id and positive amount_thb required" }, 400);
     }
-    const { data: merchant } = await db.from("merchants").select("*")
-      .eq("id", merchant_id).single();
-    if (!merchant) return json({ error: "merchant not found" }, 404);
-    const { data: wallet } = await db.from("wallets").select("*")
-      .eq("user_id", user.id).single();
-    if (!wallet) return json({ error: "wallet not found" }, 404);
-    const amountUsdc = amount_thb / DEMO_RATE_THB;
-    if (Number(wallet.balance) < amountUsdc) {
-      return json({ error: "insufficient balance" }, 400);
+    if (!idempotency_key) {
+      return json({ error: "idempotency_key_required" }, 400);
     }
-    const { data: tx, error } = await db.from("transactions").insert({
-      wallet_id: wallet.id,
-      type: "payment",
-      amount_usdc: amountUsdc,
-      local_amount: amount_thb,
-      local_currency: "THB",
-      exchange_rate: DEMO_RATE_THB,
-      recipient_name: merchant.name,
-      merchant_id,
-      status: "completed",
-      idempotency_key: idempotency_key ?? null,
-      is_demo: true,
-    }).select().single();
-    if (error) return json({ error: error.message }, 400);
-    const newBalance = Number(wallet.balance) - amountUsdc;
-    await db.from("wallets").update({
-      balance: newBalance,
-      updated_at: new Date().toISOString(),
-    }).eq("id", wallet.id);
-    await queueNotification(
-      user.id,
-      "payment_completed",
-      "Payment successful",
-      `You paid ฿${Number(amount_thb).toFixed(2)} at ${merchant.name} using ${amountUsdc.toFixed(2)} USDC.`,
-      `payment_completed:${tx.id}`,
-      { route: "activity", transaction_id: tx.id },
-    );
-    return json({ ok: true, transaction: tx, balance: newBalance });
+    return walletRpc("wallet_pay", {
+      p_user_id: user.id,
+      p_merchant_id: merchant_id,
+      p_amount_thb: amount_thb,
+      p_idempotency_key: idempotency_key,
+    });
   }
 
-  // POST /wallet/send — send demo USDC to another TELO user by email
+  // POST /wallet/send — send demo USDC to another TELO user by email.
+  // Atomic: one DB transaction via wallet_send RPC (both wallets locked
+  // in id order, relative debit/credit, unknown recipient rejected).
   if (req.method === "POST" && path === "/wallet/send") {
-    const { recipient_email, amount_usdc, idempotency_key } = await req.json();
-    if (!recipient_email || !(amount_usdc > 0)) {
-      return json({ error: "recipient_email and positive amount_usdc required" }, 400);
+    const { recipient_email, amount_usdc, idempotency_key } =
+      await req.json().catch(() => ({}));
+    if (!recipient_email || typeof amount_usdc !== "number" ||
+        !Number.isFinite(amount_usdc)) {
+      return json(
+        { error: "recipient_email and positive amount_usdc required" }, 400);
     }
-    const { data: sender } = await db.from("wallets").select("*")
-      .eq("user_id", user.id).single();
-    if (!sender || Number(sender.balance) < amount_usdc) {
-      return json({ error: "insufficient balance" }, 400);
+    if (!idempotency_key) {
+      return json({ error: "idempotency_key_required" }, 400);
     }
-    const { data: recipientProfile } = await db.from("profiles").select("*")
-      .eq("email", recipient_email).single();
-    const { data: tx, error } = await db.from("transactions").insert({
-      wallet_id: sender.id,
-      type: "send",
-      amount_usdc,
-      recipient_name: recipientProfile?.full_name ?? recipient_email,
-      status: "completed",
-      idempotency_key: idempotency_key ?? null,
-      is_demo: true,
-    }).select().single();
-    if (error) return json({ error: error.message }, 400);
-    await db.from("wallets").update({
-      balance: Number(sender.balance) - amount_usdc,
-      updated_at: new Date().toISOString(),
-    }).eq("id", sender.id);
-    if (recipientProfile) {
-      const { data: rw } = await db.from("wallets").select("*")
-        .eq("user_id", recipientProfile.id).single();
-      if (rw) {
-        await db.from("wallets").update({
-          balance: Number(rw.balance) + amount_usdc,
-          updated_at: new Date().toISOString(),
-        }).eq("id", rw.id);
-        await queueNotification(
-          recipientProfile.id,
-          "transfer_received",
-          "Money received",
-          `You received ${Number(amount_usdc).toFixed(2)} USDC.`,
-          `transfer_received:${tx.id}`,
-          { route: "wallet", transaction_id: tx.id },
-        );
-      }
-    }
-    await queueNotification(
-      user.id,
-      "transfer_completed",
-      "Money sent successfully",
-      `You sent ${Number(amount_usdc).toFixed(2)} USDC to ${recipientProfile?.full_name ?? recipient_email}.`,
-      `transfer_completed:${tx.id}`,
-      { route: "activity", transaction_id: tx.id },
-    );
-    return json({ ok: true, transaction: tx });
+    return walletRpc("wallet_send", {
+      p_user_id: user.id,
+      p_recipient_email: recipient_email,
+      p_amount_usdc: amount_usdc,
+      p_idempotency_key: idempotency_key,
+    });
   }
 
   // GET /transactions
