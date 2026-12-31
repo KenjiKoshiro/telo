@@ -1,0 +1,77 @@
+name: Build TELO Capacitor APK
+
+# Builds the debug APK for apps/capacitor (remote-wrap Android prototype).
+# Binary assets (launcher/splash PNGs, gradle-wrapper.jar) are not committed
+# to the repo; this workflow regenerates placeholders + the wrapper before
+# building. The APK is debug-signed (testnet demo only, no real money).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/capacitor/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/capacitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Generate placeholder PNG assets (not committed)
+        run: |
+          python3 - <<'PY'
+          import os, struct, zlib
+          def png(path, w, h, rgb=(16, 24, 40)):
+              raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
+              def chunk(tag, data):
+                  c = struct.pack('>I', len(data)) + tag + data
+                  return c + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+              data = (b'\x89PNG\r\n\x1a\n'
+                      + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+                      + chunk(b'IDAT', zlib.compress(raw))
+                      + chunk(b'IEND', b''))
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              if not os.path.exists(path):
+                  open(path, 'wb').write(data)
+          res = 'android/app/src/main/res'
+          for d, s in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96),
+                       ('xxhdpi', 144), ('xxxhdpi', 192)]:
+              for name in ('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'):
+                  png(f'{res}/mipmap-{d}/{name}.png', s, s)
+          png(f'{res}/drawable/splash.png', 480, 800)
+          for d, (w, h) in [('mdpi', (320, 480)), ('hdpi', (480, 800)),
+                            ('xhdpi', (720, 1280)), ('xxhdpi', (960, 1600)),
+                            ('xxxhdpi', (1280, 1920))]:
+              png(f'{res}/drawable-port-{d}/splash.png', w, h)
+              png(f'{res}/drawable-land-{d}/splash.png', h, w)
+          print('placeholder PNGs ready')
+          PY
+      - run: npm install
+      - run: npx cap sync android
+      - name: Regenerate Gradle wrapper (jar not committed)
+        working-directory: apps/capacitor/android
+        run: |
+          gradle wrapper --gradle-version 8.11.1
+          chmod +x gradlew
+      - name: Build debug APK
+        working-directory: apps/capacitor/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telo-debug-apk
+          path: apps/capacitor/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
