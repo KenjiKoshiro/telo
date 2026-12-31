@@ -6,7 +6,8 @@ Thailand-first USDC travel wallet for visitors without a local bank account. Sca
 
 ## Live Demo
 
-Deployment pending.
+- App: https://telo-production.up.railway.app
+- Marketing site: https://telo-website-drab.vercel.app
 
 ## Current Features
 
@@ -14,22 +15,26 @@ Deployment pending.
 - Arbitrum Sepolia testnet mode with test USDC
 - THB / SGD / VND estimates with live CoinGecko reference rates
 - Simulated PromptPay / PayNow / VietQR demo flows
-- Supabase backend with FCM push notification wiring
-- Kleros Protected Pay escrow (under development)
+- Supabase backend with FCM push notification wiring and atomic wallet pay/send
+- Kleros Protected Pay escrow with dispute flow (Arbitrum Sepolia testnet)
 - Flutter mobile app in `apps/mobile`
+- Capacitor Android remote-wrap APK prototype (local build, not in this repo yet)
+- Smart Scan pre-payment safety checks: scope defined, not built yet
 
 ## Implementation Status
 
 | Feature | Status |
 |---|---|
 | Privy embedded wallet | Implemented |
-| Test USDC transfer | Independent verification pending |
+| Test USDC transfer | Verified on Arbitrum Sepolia (Justin → Nina) |
 | Currency rates | Implemented |
 | Local fiat settlement | Simulated |
 | KYC | Simulated |
-| Kleros escrow | Integration under development |
-| Kleros dispute resolution | Not yet verified |
-| Public deployment | Pending |
+| Kleros escrow | Integrated — escrows #114–#116 resolved |
+| Kleros dispute resolution | In progress — escrow #117 is Kleros Court Case #135 |
+| Atomic wallet pay/send | Deployed — Supabase migration `202612310004`, Edge Function `api` v5 |
+| Public deployment | Live on Railway (app) and Vercel (marketing site) |
+| Smart Scan | Scope defined, not built |
 
 ## Repository Structure
 
